@@ -20,9 +20,10 @@ export default async function handler(req, res) {
     const site = `https://${req.headers.host}`;
     const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
-      headers: { authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' },
+      headers: { authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded', 'stripe-version': '2026-12-16.endive' },
       body: new URLSearchParams({
         mode: 'payment',
+        integration_identifier: 'paata_minutes_qkzvmtra',
         success_url: `${site}/?paid=1`,
         cancel_url: `${site}/`,
         client_reference_id: user.id,

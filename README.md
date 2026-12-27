@@ -24,7 +24,7 @@ Once it is set, people must sign in to make songs. Shared songs play without sig
 The buy buttons appear only when Google sign-in, Upstash Redis and both Stripe values below are all set.
 
 1. Get ElevenLabs' written approval first. Their API terms limit offering the Music Service to third parties.
-2. In the Stripe dashboard copy the secret key and add it in Vercel as `STRIPE_SECRET_KEY`.
+2. In the Stripe dashboard create a restricted key that can only write Checkout Sessions (it starts `rk_`), and add it in Vercel as a Sensitive variable named `STRIPE_SECRET_KEY`.
 3. In Stripe add a webhook endpoint `https://YOUR-SITE/api/stripe-webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Add its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`.
 4. Redeploy. Try it with test keys and Stripe's test card before using live keys.
 5. Add your contact email and check the terms and 14-day refund rule in `policies.html`, and move the Vercel project to Pro.
