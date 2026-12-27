@@ -93,6 +93,16 @@ summary{cursor:pointer;font-size:.85rem}
 #editor h3{margin-top:18px;font-size:1.05rem}
 #editor textarea{font:400 1.1rem/1.6 var(--serif)}
 #install{text-align:center;margin-top:28px}
+/* Laptop and tablet landscape: use the width. */
+@media (min-width:900px){
+  #app{max-width:808px}
+  #f,#editor{padding:36px 40px}
+  [data-panel="2"]:not([hidden]),[data-panel="3"]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:start;align-items:start}
+  [data-panel="2"]>h2,[data-panel="2"]>.row,[data-panel="3"]>h2,[data-panel="3"]>.sub,[data-panel="3"]>.row{grid-column:1/-1}
+  [data-panel="3"]>.block{margin-top:30px}
+  .pills span{padding:7px 12px}
+  #songs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
 </style>
 </head>
 <body>
