@@ -134,8 +134,6 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 #now .sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px;margin-top:28px;text-align:left}
 #status{position:fixed;left:16px;right:16px;bottom:calc(var(--bar) + 76px);max-width:520px;margin:0 auto;background:var(--accent);color:#fff;border-radius:10px;padding:10px 14px;text-align:center;font-size:.85rem;font-weight:600;z-index:4}
 #status:empty{display:none}
-#install{text-align:center;margin-top:8px}
-#app:not([hidden]) ~ #install{padding-bottom:calc(var(--bar) + 90px)}
 @media (max-width:759px){
   .hero{gap:18px;padding-top:4px}
   .hero>div:first-child{display:contents}
@@ -235,7 +233,6 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 </div>
 <div id="now" hidden role="dialog" aria-label="Now playing"></div>
 <p class="hint" style="text-align:center;margin:18px 0 90px">Beta. Songs are AI-made, powered by ElevenLabs. <a href="/policies.html" target="_blank">Terms and privacy</a></p>
-<div id="install" class="wrap" hidden><button class="alt" type="button">Add Paata to your home screen</button><p class="hint" hidden></p></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],f=$('#f'),status=$('#status'),go=$('#make'),editor=$('#editor');
 
@@ -651,16 +648,8 @@ started.then(async()=>{
 
 // Home screen app
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-let prompt_=null;
-const iphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
-if(!installed&&iphone)$('#install').hidden=false;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;if(!installed)$('#install').hidden=false});
-addEventListener('appinstalled',()=>$('#install').hidden=true);
-$('#install button').onclick=async()=>{
-  if(prompt_){prompt_.prompt();prompt_=null;return}
-  const p=$('#install .hint');p.hidden=false;p.textContent='In Safari, tap the Share button, then Add to Home Screen.';
-};
+// No home screen prompt, ours or the browser's.
+addEventListener('beforeinstallprompt',e=>e.preventDefault());
 
 // A shared link: /?s=<id>
 if(sharedId)fetch('/api/share?id='+encodeURIComponent(sharedId)).then(async r=>{
