@@ -1,8 +1,9 @@
-// POST /api/plan -> lyrics, section by section. Planning costs no ElevenLabs credits.
+// POST /api/plan -> lyrics, section by section. Claude writes them if it has a key, else ElevenLabs does.
 import { signedIn } from './_auth.js';
+import { writes, write } from './_writer.js';
 import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 120 };
 
 export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
@@ -31,6 +32,17 @@ export default async function handler(req, res) {
     Number(take) > 1 ? `This is version ${Number(take) | 0}: take a clearly different angle and hook.` : '',
     String(previous).trim() ? `Here is the last draft. Keep its story but make it much funnier, with sharper jokes:\n${String(previous).slice(0, 1500)}` : '',
   ].filter(Boolean).join('\n').slice(0, 4100);
+
+  if (writes()) {
+    try {
+      const sections = await write({ brief: prompt, language, seconds: length });
+      if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
+      return res.status(200).json({ sections });
+    } catch (e) {
+      console.error('write', e);
+      return res.status(502).json({ error: e.message });
+    }
+  }
 
   const r = await eleven('music/plan', { prompt, music_length_ms: length * 1000, model_id: 'music_v2_5' });
   if (!r.ok) return refused(res, r);

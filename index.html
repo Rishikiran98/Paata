@@ -101,6 +101,21 @@ summary{cursor:pointer;font-size:.85rem}
   .hero>div:first-child{display:contents}
   .hero p.lead{order:1;margin-top:0}
 }
+/* Phones: swipe between the steps, and between songs. */
+.swipe{font-size:.75rem;color:var(--mute);text-align:center;margin-top:14px}
+@media (min-width:760px){.swipe{display:none}}
+@media (max-width:759px){
+  #f{touch-action:pan-y;overflow:hidden}
+  #songs{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  #songs::-webkit-scrollbar{display:none}
+  #songs>li{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+  #songs>li:not(:only-child){flex-basis:92%}
+}
+@media (prefers-reduced-motion:no-preference){
+  .from-right{animation:from-right .22s ease-out}.from-left{animation:from-left .22s ease-out}
+}
+@keyframes from-right{from{transform:translateX(48px);opacity:.2}}
+@keyframes from-left{from{transform:translateX(-48px);opacity:.2}}
 /* Laptop and tablet landscape: use the width. */
 @media (min-width:900px){
   #app{max-width:808px}
@@ -183,6 +198,7 @@ summary{cursor:pointer;font-size:.85rem}
         <button class="alt block" type="button" id="preview">Show me the lyrics first</button>
         <div class="row"><button class="alt" type="button" data-step="2">Back</button></div>
       </div>
+      <p class="swipe">Swipe left or right to move between steps</p>
     </form>
     <div id="editor" class="card" hidden></div>
   </section>
@@ -191,6 +207,7 @@ summary{cursor:pointer;font-size:.85rem}
     <h2>My songs</h2><p class="sub">Saved on this device.</p>
     <p class="empty" id="none">No songs yet. <button class="link" type="button" data-go="create">Make one</button></p>
     <ul id="songs"></ul>
+    <p class="swipe" id="more" hidden>Swipe for your other songs</p>
     <p class="hint" style="text-align:center;margin-top:24px" id="who"></p>
   </section>
 
@@ -223,6 +240,31 @@ function step(n){
   if(n==3){const d=settings();$('#summary').textContent=titleOf(d)+' · '+[f.querySelector('[name=language]:checked').closest('label').dataset.name,f.elements.style.selectedOptions[0].text].join(' · ')}
 }
 $$('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step));
+// Swiping moves between steps and the page follows the finger. Typing boxes and menus keep their own gestures.
+let touch=null;
+const panel=()=>$$('[data-panel]').find(p=>!p.hidden);
+f.addEventListener('touchstart',e=>{
+  touch=e.touches.length===1&&!e.target.closest('textarea,input[type=text],select')?{x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,across:null,el:panel()}:null;
+},{passive:true});
+f.addEventListener('touchmove',e=>{
+  if(!touch)return;
+  const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
+  if(touch.across===null&&Math.hypot(dx,dy)>10)touch.across=Math.abs(dx)>Math.abs(dy)*1.3;
+  if(!touch.across)return;
+  const n=+touch.el.dataset.panel,end=(n===1&&dx>0)||(n===3&&dx<0);
+  touch.dx=dx;touch.el.style.transform=`translateX(${end?dx/5:dx/2}px)`;
+},{passive:true});
+const release=e=>{
+  if(!touch)return;
+  const {el,dx,across}=touch;touch=null;el.style.transform='';
+  if(e.type==='touchcancel'||!across||Math.abs(dx)<60)return;
+  const n=+el.dataset.panel,to=n+(dx<0?1:-1);
+  if(to<1||to>3)return;
+  step(to);
+  const now=panel();if(now===el)return;
+  now.classList.remove('from-left','from-right');void now.offsetWidth;now.classList.add(dx<0?'from-right':'from-left');
+};
+f.addEventListener('touchend',release);f.addEventListener('touchcancel',release);
 $('#start').onclick=()=>{entered=true;try{localStorage.setItem('paata-start','1')}catch{}show('create')};
 const showForm=()=>{editor.hidden=true;f.hidden=false};
 document.querySelectorAll('.ideas button').forEach(b=>b.onclick=()=>f.idea.value=b.textContent);
@@ -493,11 +535,11 @@ function addSong(song){
       edit(data,await draft(data,{previous:plain(song.sections),...(data.idea.trim()||data.who?.trim()||data.did?.trim()?{}:{idea:'the story in the last draft'})}),song.title);
     })).className='link';
   }
-  $('#songs').prepend(li);$('#none').hidden=true;return {li,btn};
+  $('#songs').prepend(li);$('#songs').scrollLeft=0;$('#none').hidden=true;$('#more').hidden=$('#songs').children.length<2;return {li,btn};
 }
 // Songs stay on this device. Each account sees its own, plus any made before signing in existed.
 function showSongs(){
-  all.forEach(a=>a.pause());all.length=0;$('#songs').innerHTML='';$('#none').hidden=false;
+  all.forEach(a=>a.pause());all.length=0;$('#songs').innerHTML='';$('#none').hidden=false;$('#more').hidden=true;
   db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.filter(s=>!s.owner||s.owner===me?.id).forEach(addSong)});
 }
 started.then(showSongs);
