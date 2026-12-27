@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#fbfaf8">
 <title>Paata: songs in your language</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="Paata">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
 <style>
-:root{--bg:#0f0f0f;--paper:#1b1b1d;--chip:#29292c;--ink:#fff;--mute:#a7a7ad;--line:#2e2e32;--accent:#ff5470;--bar:64px}
+:root{--bg:#fbfaf8;--paper:#fff;--chip:#efede8;--ink:#17171a;--mute:#5f5f66;--line:#e4e2dd;--accent:#c93a22;--bar:64px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{color-scheme:dark}
+html{color-scheme:light}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
 button{font-family:inherit}
 svg{width:1em;height:1em;fill:currentColor;display:block}
@@ -23,26 +23,26 @@ svg{width:1em;height:1em;fill:currentColor;display:block}
 .wide{max-width:960px}
 header{display:flex;align-items:center;padding:16px 0}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.3rem;letter-spacing:-.02em}
-.brand::before{content:"";width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 0 4px,var(--accent) 5px)}
 h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;font-weight:800;letter-spacing:-.03em}
 h1 em{font-style:normal;color:var(--accent)}
+svg.s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:1.6rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
 h3{font-size:1.05rem;font-weight:700}
 .shelf{margin:28px 0 12px;font-size:1.25rem;font-weight:800;text-align:left}
 .sub{color:var(--mute);margin-bottom:18px}
-.card{background:var(--paper);border-radius:14px;padding:18px 16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 16px}
 .hero{display:grid;gap:24px;padding:20px 0 40px;align-items:center}
 .hero p.lead{color:var(--mute);font-size:1.05rem;margin-top:12px;max-width:34em}
 .join{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .join p{color:var(--mute);font-size:.85rem}
 .how,.feats{display:grid;gap:10px;list-style:none}
-.how li,.feats>div{background:var(--paper);border-radius:12px;padding:14px 16px}
+.how li,.feats>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .how p,.feats p{color:var(--mute);font-size:.9rem}
 .feats{margin-top:10px}
 .link{background:none;border:0;color:var(--mute);font:inherit;font-size:.85rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0}
 .go,.alt{border-radius:999px;font:700 .9rem Inter,system-ui,sans-serif;cursor:pointer;padding:11px 24px;border:0}
-.go{background:var(--ink);color:#000;margin-left:auto}
-.alt{background:var(--chip);color:var(--ink)}
+.go{background:var(--ink);color:#fff;margin-left:auto}
+.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 .block{display:block;width:100%;margin-top:12px}
 .go:disabled,.alt:disabled{opacity:.5;cursor:wait}
 .row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:20px}
@@ -56,28 +56,36 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 label{position:relative;cursor:pointer}
 input:focus-visible+span,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
-.pills span{display:block;background:var(--chip);border-radius:8px;padding:7px 13px;font-size:.88rem;font-weight:600}
-.pills input:checked+span{background:var(--ink);color:#000}
+.pills span{display:block;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:.88rem;font-weight:600}
+.pills input:checked+span{background:var(--chip);border-color:var(--ink)}
+.langs .pills{justify-content:center}
 details{margin-top:16px;color:var(--mute)}
 summary{cursor:pointer;font-size:.85rem;font-weight:600}
 .check{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--mute);font-size:.85rem}
 .hint{font-size:.78rem;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
 .hint a{color:var(--accent)}
 #f{text-align:center}
-.ask{margin:6px 0 14px;min-height:2.4em;text-align:left;text-wrap:balance}
-.prompt{padding:12px;text-align:left}
+.ask{margin:28px 0 22px;font-size:2.1rem;text-align:center;text-wrap:balance}
+.prompt{padding:14px;text-align:left;border-radius:24px;box-shadow:0 12px 32px #17171a12}
 .prompt textarea{background:none;resize:none;font-size:1.05rem;padding:6px}
 .prompt textarea:focus{outline:0}
-.prompt:focus-within{box-shadow:0 0 0 1px var(--accent)}
+.prompt:focus-within{border-color:var(--ink)}
 .prompt .row{margin-top:8px}
 .langs{margin:14px 0 4px}
 .more{text-align:left;margin-top:16px;padding:14px 16px}
-#wallet{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
+#wallet{text-align:center;margin-top:28px;border-top:1px solid var(--line);padding-top:6px}
 .packs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
-/* Cover tiles. The colours come from --h, set per tile. */
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;background:var(--paper);border:1px solid var(--line);border-radius:16px;color:var(--ink);font:500 .75rem Inter,system-ui,sans-serif;cursor:pointer}
+.opts svg{font-size:1.25rem}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tiles button{display:flex;align-items:flex-end;min-height:104px;border:0;border-radius:10px;padding:10px 12px;text-align:left;color:#fff;font:700 .95rem/1.25 Inter,system-ui,sans-serif;cursor:pointer;background:linear-gradient(140deg,hsl(var(--h) 70% 48%),hsl(calc(var(--h) + 50) 65% 22%))}
-.cover{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:8px;font-weight:800;font-size:1.3rem;color:#fff;background:linear-gradient(140deg,hsl(var(--h) 70% 52%),hsl(calc(var(--h) + 60) 65% 24%))}
+.tiles button{display:flex;align-items:center;gap:10px;min-height:72px;border:0;border-radius:16px;padding:12px;text-align:left;color:var(--ink);font:600 .9rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;background:hsl(var(--h) 60% 93%)}
+.tiles svg{flex:none;font-size:1.4rem}
+#recent ul{list-style:none;display:grid;gap:12px}
+#recent li{display:flex;align-items:center;gap:12px}
+#recent .round{background:var(--chip);border-radius:12px;width:48px;height:48px;font-size:1.1rem}
+#recent li .round:last-child{background:none}
+.cover{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:1.3rem;color:hsl(var(--h) 45% 28%);background:hsl(var(--h) 55% 90%)}
 #songs{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .track{border-radius:10px;padding:8px 6px}
 .track.on{background:var(--paper)}
@@ -87,7 +95,8 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 .name b,.name small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .name small{color:var(--mute);font-size:.8rem}
 .round{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink);font-size:1.3rem;cursor:pointer}
-.round.big{width:68px;height:68px;font-size:2rem;background:var(--ink);color:#000}
+.round.big{width:68px;height:68px;font-size:2rem;background:var(--accent);color:#fff}
+#mini [data-icon=play],#mini [data-icon=pause]{background:var(--accent);color:#fff}
 .track details{margin:0 0 0 64px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tools a,.tools button,.track .link{background:var(--chip);border:0;border-radius:999px;color:var(--ink);font:600 .8rem Inter,system-ui,sans-serif;text-decoration:none;padding:8px 14px;cursor:pointer}
@@ -105,7 +114,7 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 #editor h3{margin-top:18px}
 /* Tabs, mini player and the full now-playing screen */
 #app{padding-bottom:calc(var(--bar) + 110px)}
-.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:#000;z-index:3}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:3}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--mute);font:600 .72rem Inter,system-ui,sans-serif;cursor:pointer}
 .tabs svg{font-size:1.4rem}
 .tabs button[aria-current=page]{color:var(--ink)}
@@ -113,20 +122,20 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 .me{margin-left:auto;display:flex;align-items:center;gap:10px}
 .chip{background:var(--chip);border:0;border-radius:999px;color:var(--ink);font:600 .8rem Inter,system-ui,sans-serif;padding:8px 14px;cursor:pointer}
 .avatar{width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:#fff;font:800 .95rem Inter,system-ui,sans-serif;cursor:pointer}
-#mini{position:fixed;left:8px;right:8px;bottom:calc(var(--bar) + 8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:10px;padding:8px;z-index:3;overflow:hidden}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(var(--bar) + 8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 24px #17171a14;border-radius:14px;padding:8px;z-index:3;overflow:hidden}
 #mini .cover{width:42px;height:42px;font-size:1rem}
 #mini i{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);width:0}
-#now{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 40px;background:linear-gradient(hsl(var(--h) 55% 24%),var(--bg) 65%);text-align:center}
+#now{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 40px;background:linear-gradient(hsl(var(--h) 55% 90%),var(--bg) 65%);text-align:center}
 #now .inner{max-width:440px;margin:0 auto}
 #now .top{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:.75rem;font-weight:700}
 #swipe{touch-action:pan-y;padding-top:12px}
-#now .cover{width:min(78vw,340px,44vh);height:min(78vw,340px,44vh);margin:0 auto;border-radius:14px;font-size:5rem;box-shadow:0 20px 50px #0008}
+#now .cover{width:min(78vw,340px,44vh);height:min(78vw,340px,44vh);margin:0 auto;border-radius:14px;font-size:5rem;box-shadow:0 20px 50px #17171a1f}
 #now h2{margin-top:22px;text-align:left}
 #now .meta{color:var(--mute);text-align:left}
-#seek{width:100%;margin-top:14px;accent-color:#fff}
+#seek{width:100%;margin-top:14px;accent-color:var(--accent)}
 .times{display:flex;justify-content:space-between;color:var(--mute);font-size:.72rem;font-variant-numeric:tabular-nums}
 .controls{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:8px}
-#now .sheet{background:#0006;border-radius:14px;padding:4px 16px 16px;margin-top:28px;text-align:left}
+#now .sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px;margin-top:28px;text-align:left}
 #status{position:fixed;left:16px;right:16px;bottom:calc(var(--bar) + 76px);max-width:520px;margin:0 auto;background:var(--accent);color:#fff;border-radius:10px;padding:10px 14px;text-align:center;font-size:.85rem;font-weight:600;z-index:4}
 #status:empty{display:none}
 #install{text-align:center;margin-top:8px}
@@ -144,10 +153,10 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
   #app>section{max-width:820px;margin:0 auto}
   #app>header{max-width:820px;margin:0 auto}
   #app>header .brand{display:none}
-  .tabs{right:auto;top:0;width:220px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 12px}
+  .tabs{border-top:0;border-right:1px solid var(--line);right:auto;top:0;width:220px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 12px}
   .tabs .brand{display:flex;padding:0 12px 20px}
   .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;padding:11px 12px;border-radius:8px;font-size:.95rem}
-  .tabs button[aria-current=page]{background:var(--paper)}
+  .tabs button[aria-current=page]{background:var(--chip)}
   #mini{left:228px;bottom:10px}
   #status{left:220px;bottom:80px}
   .takes li{flex-basis:47%}
@@ -191,18 +200,20 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
     <span class="me"><button type="button" class="chip" id="credits" hidden></button><button type="button" class="avatar" id="avatar" data-go="songs" aria-label="Your account" hidden></button></span>
   </header>
   <nav class="tabs"><span class="brand">Paata</span>
-    <button type="button" data-go="create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>Home</button>
-    <button type="button" data-go="songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2v16H4zm4 0h2v16H8zm5.2.6 1.9-.6L20 19.4l-1.9.6z"/></svg>Your songs</button>
+    <button type="button" data-go="create"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+    <button type="button" id="new"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+    <button type="button" data-go="songs"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>Your songs</button>
   </nav>
 
   <section id="create">
     <form id="f">
-      <h2 class="ask" id="ask">Make a song about anything</h2>
+      <h2 class="ask">What’s your song about?</h2>
       <div class="prompt card">
         <textarea name="idea" rows="3" maxlength="1000" aria-label="What is the song about?" placeholder="My friend swore he was on a diet, then ate my biryani"></textarea>
         <div class="row"><button class="alt" type="button" data-inspire>Inspire me</button><button class="go" id="make">Create</button></div>
       </div>
       <div class="langs"><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te" checked><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en"><span>English</span></label></div></div>
+      <div class="opts"><button type="button" data-opt="voice"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg>Voice</button><button type="button" data-opt="tone"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM8 14c2 2.5 6 2.5 8 0M9 9h.01M15 9h.01"/></svg>Mood</button><button type="button" data-opt="seconds"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2"/></svg>Length</button><button type="button" data-opt="lyrics"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>My lyrics</button></div>
       <button class="link" type="button" id="preview">Give me 3 ideas first</button>
       <details class="more card"><summary>More options</summary>
         <label class="check"><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
@@ -219,16 +230,15 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
         </details>
         <details><summary>I have my own lyrics</summary><p class="hint">Leave a blank line between verses.</p><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
       </details>
-        <div id="wallet" hidden><p class="hint" id="minutes"></p><div class="packs" id="packs"></div><p class="hint"><a href="/policies.html" target="_blank">Terms, privacy and refunds</a></p></div>
     </form>
     <div id="picks"><h3 class="shelf">Quick picks</h3><div class="tiles">
-      <button type="button" style="--h:345" data-idea="My friend swore he was on a diet, then ate my biryani at 2 am">Diet, then biryani</button>
-      <button type="button" style="--h:215" data-idea="Monday morning and the alarm has won again">Monday again</button>
-      <button type="button" style="--h:28" data-idea="Amma calls just to ask if I have eaten">Amma: tinnava?</button>
-      <button type="button" style="--h:265" data-idea="A group trip to Goa that is still only a plan">The Goa plan</button>
-      <button type="button" style="--h:165" data-idea="Salary came on Friday and left on Saturday">Salary, goodbye</button>
-      <button type="button" style="--h:305" data-idea="A crush who replies only with a thumbs up">Only a thumbs up</button>
+      <button type="button" style="--h:14" data-idea="It is my friend’s birthday and he still owes everyone a treat" data-occasion="birthday"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-8H4zM12 12V7M12 4v.01"/></svg><span>Birthday roast</span></button>
+      <button type="button" style="--h:228" data-idea="I forgot the plan we made and now I have to say sorry" data-occasion="apology"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg><span>Say sorry</span></button>
+      <button type="button" style="--h:145" data-idea="My boss says quick call and it takes two hours" data-occasion="none"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4h6v4"/></svg><span>Office rant</span></button>
+      <button type="button" style="--h:45" data-idea="My cousin is getting married and the whole family has to dance" data-occasion="wedding"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 15a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Wedding dance</span></button>
     </div></div>
+    <div id="recent" hidden><h3 class="shelf">Your songs</h3><ul></ul></div>
+    <div id="wallet" hidden><p class="hint" id="minutes"></p><div class="packs" id="packs"></div><p class="hint"><a href="/policies.html" target="_blank">Terms, privacy and refunds</a></p></div>
     <div id="editor" class="card" hidden></div>
   </section>
 
@@ -263,9 +273,29 @@ function show(next){
 }
 const openView=next=>{if(!busy)status.textContent='';show(next);scrollTo(0,0)};
 $$('[data-go]').forEach(b=>b.onclick=()=>openView(b.dataset.go));
+$('#new').onclick=()=>{openView('create');showForm();f.idea.focus()};
 $('#start').onclick=()=>{entered=true;try{localStorage.setItem('paata-start','1')}catch{}show('create')};
-const showForm=()=>{editor.hidden=true;f.hidden=false;$('#picks').hidden=false};
-$$('[data-idea]').forEach(b=>b.onclick=()=>{f.idea.value=b.dataset.idea;scrollTo({top:0,behavior:'smooth'})});
+const showForm=()=>{editor.hidden=true;f.hidden=false;$('#picks').hidden=false;recent()};
+$$('[data-idea]').forEach(b=>b.onclick=()=>{f.idea.value=b.dataset.idea;f.occasion.value=b.dataset.occasion;scrollTo({top:0,behavior:'smooth'})});
+// The four buttons under the box open the matching setting.
+$$('[data-opt]').forEach(b=>b.onclick=()=>{
+  const more=f.querySelector('.more'),field=f.elements[b.dataset.opt],el=field.length&&!field.tagName?field[0]:field;
+  more.open=true;const own=el.closest('details');if(own)own.open=true;
+  el.closest('.field,details').scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
+});
+// The newest three songs, on the home screen too.
+function recent(){
+  const box=$('#recent'),list=box.querySelector('ul'),songs=queue().slice(0,3);
+  box.hidden=!songs.length||!editor.hidden;list.innerHTML='';
+  for(const t of songs){
+    const li=document.createElement('li'),name=document.createElement('button');
+    name.type='button';name.className='name';name.innerHTML='<b></b><small></small>';
+    name.querySelector('b').textContent=t.song.title;name.querySelector('small').textContent=t.song.meta;name.onclick=()=>t.li.querySelector('.name').click();
+    li.append(round('play','Play '+t.song.title,()=>t.btn.click()),name);
+    if(t.song.sections)li.append(round('share','Share '+t.song.title,()=>{openView('songs');const d=t.li.querySelector('details');d.open=true;[...d.querySelectorAll('button')].find(x=>x.textContent==='Share link').click()}));
+    list.append(li);
+  }
+}
 // Inspire me: something to react to, for people who have not decided what they want.
 const IDEAS=['My friend swore he was on a diet, then ate my biryani at 2 am','Monday morning and the alarm has won again','Amma calls just to ask if I have eaten','The auto driver who never has change','My roommate borrows one thing and it is always my charger','First rain in Hyderabad and nobody wants to go to work','The last samosa in the office','A group trip to Goa that is still only a plan','My phone at 1 percent and the cab has not come','Salary came on Friday and left on Saturday','A crush who replies only with a thumbs up','Dad meets the new phone'];
 let last=-1;
@@ -279,16 +309,6 @@ $('#begin').onclick=()=>{
   if(needsSignIn&&!me){$('#joinNote').textContent='Sign in to make it. Your words are kept.';$('.join').scrollIntoView({behavior:'smooth',block:'center'});return}
   $('#start').onclick();
 };
-// The headline tries out ideas, one letter at a time.
-const HEADS=['Make a folk song about the last samosa','Make a film melody about amma\u2019s coffee','Make a hip-hop roast of your roommate','Make a lo-fi song about Monday'];
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  let h=0,n=0;
-  const type=()=>{
-    $('#ask').textContent=HEADS[h].slice(0,++n);
-    if(n<HEADS[h].length)setTimeout(type,45);else{h=(h+1)%HEADS.length;n=0;setTimeout(type,2600)}
-  };
-  setTimeout(type,1200);
-}
 const db=new Promise(ok=>{try{const r=indexedDB.open('paata',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const keep=async song=>{try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}};
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -349,7 +369,7 @@ function account(){
     who.append(`Signed in as ${me.name}. `,out);
   }else if(needsSignIn&&window.google){
     const spot=$("#gbtn");spot.innerHTML='';
-    google.accounts.id.renderButton(spot,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with'});
+    google.accounts.id.renderButton(spot,{theme:'outline',size:'large',shape:'pill',text:'continue_with'});
   }
 }
 const started=fetch('/api/auth').then(r=>r.ok?r.json():{}).catch(()=>({})).then(({clientId,user,free})=>{
@@ -444,7 +464,7 @@ f.onsubmit=e=>{
 };
 
 function edit(data,sections,title){
-  openView('create');f.hidden=true;$('#picks').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Your lyrics</h2><p class="sub">Change anything, then have it sung.</p>';
+  openView('create');f.hidden=true;$('#picks').hidden=true;$('#recent').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Your lyrics</h2><p class="sub">Change anything, then have it sung.</p>';
   const boxes=sections.map(s=>{
     const h=document.createElement('h3'),t=document.createElement('textarea');
     h.textContent=s.label;t.value=s.lyrics;t.rows=Math.max(2,s.lyrics.split('\n').length+1);t.setAttribute('aria-label',s.label);
@@ -464,7 +484,7 @@ function edit(data,sections,title){
 }
 // Three takes side by side: swipe, then sing the one you like.
 function takes(data,drafts){
-  openView('create');f.hidden=true;$('#picks').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Pick one</h2><p class="sub">Swipe across and sing the one you like.</p><ul class="takes"></ul>';
+  openView('create');f.hidden=true;$('#picks').hidden=true;$('#recent').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Pick one</h2><p class="sub">Swipe across and sing the one you like.</p><ul class="takes"></ul>';
   const list=editor.querySelector('ul');
   drafts.forEach((sections,i)=>{
     const li=document.createElement('li'),body=words(sections),row=document.createElement('div'),sung=document.createElement('button'),change=document.createElement('button'),num=document.createElement('p');
@@ -545,7 +565,7 @@ async function video(song){
 }
 
 // One player for the app: a bar at the bottom, and a full screen you can swipe between songs.
-const ICON={play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zm8 0h4v16h-4z',next:'M5 5v14l10-7zm11 0h3v14h-3z',prev:'M19 5v14L9 12zM5 5h3v14H5z',down:'M5 8l7 7 7-7 2 2-9 9-9-9z'};
+const ICON={play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zm8 0h4v16h-4z',next:'M5 5v14l10-7zm11 0h3v14h-3z',prev:'M19 5v14L9 12zM5 5h3v14H5z',down:'M5 8l7 7 7-7 2 2-9 9-9-9z',share:'M11 4h2v9h-2zM12 2l5 5-1.4 1.4L12 4.8 8.4 8.4 7 7zM4 12h2v7h12v-7h2v9H4z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const mini=$('#mini'),now=$('#now');
 let current=null;
@@ -567,7 +587,7 @@ function select(t){
   mini.hidden=false;mini.innerHTML='';
   const name=document.createElement('button');name.type='button';name.className='name';name.innerHTML='<b></b><small></small>';
   name.querySelector('b').textContent=t.song.title;name.querySelector('small').textContent=t.song.meta;name.onclick=open_;
-  mini.append(cover(t.song.title),name,round('play','Play',()=>toggle(t)),round('next','Next song',()=>skip(1)),document.createElement('i'));
+  mini.append(cover(t.song.title),name,round('prev','Previous song',()=>skip(-1)),round('play','Play',()=>toggle(t)),round('next','Next song',()=>skip(1)),document.createElement('i'));
   if(!now.hidden)open_();else update();
 }
 function open_(){
@@ -647,11 +667,11 @@ function addSong(song){
       edit(data,await draft(data,{previous:plain(song.sections),...(data.idea.trim()||data.who?.trim()||data.did?.trim()?{}:{idea:'the story in the last draft'})}),song.title);
     })).className='link';
   }
-  $('#songs').prepend(li);$('#none').hidden=true;return {li,btn};
+  $('#songs').prepend(li);$('#none').hidden=true;recent();return {li,btn};
 }
 // Songs stay on this device. Each account sees its own, plus any made before signing in existed.
 function showSongs(){
-  all.forEach(a=>a.pause());all.length=0;current=null;mini.hidden=true;shut();$('#songs').innerHTML='';$('#none').hidden=false;
+  all.forEach(a=>a.pause());all.length=0;current=null;mini.hidden=true;shut();$('#songs').innerHTML='';$('#none').hidden=false;recent();
   db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.filter(s=>!s.owner||s.owner===me?.id).forEach(addSong)});
 }
 started.then(showSongs);
