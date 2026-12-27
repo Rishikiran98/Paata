@@ -157,6 +157,9 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
   #status{left:220px;bottom:80px}
   .takes li{flex-basis:47%}
 }
+.rate{display:flex;gap:8px;margin:6px 0}
+.rate button{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:99px;padding:6px 14px;font:inherit;font-size:.82rem}
+.rate button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 </style>
 </head>
 <body>
@@ -275,7 +278,7 @@ $('#begin').onclick=()=>{
   $('#start').onclick();
 };
 const db=new Promise(ok=>{try{const r=indexedDB.open('paata',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
-const keep=async song=>{try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}};
+const keep=async({length,...song})=>{try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}};
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const all=[];
 let busy=false;
@@ -376,7 +379,7 @@ const ownSections=text=>text.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).m
 async function draft(data,extra){
   if(data.lyrics.trim()&&!extra?.previous)return ownSections(data.lyrics);
   const got=await (await ask('/api/plan',{...data,...extra})).json();
-  data.by=got.by;return got.sections;
+  return got.sections;
 }
 // Bought minutes. Nothing shows until the server has payments set up.
 async function wallet(){
@@ -397,7 +400,7 @@ async function wallet(){
 }
 async function sing(data,sections,title){
   const r=await ask('/api/song',{sections,language:data.language,style:data.style,voice:data.voice,seconds:data.seconds}).finally(wallet);
-  const song={id:Date.now(),owner:me?.id,title,meta:label(data)+(data.by&&!data.lyrics.trim()?' · words by '+data.by:''),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
+  const song={id:Date.now(),owner:me?.id,title,meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
   keep(song);
   return addSong(song);
 }
@@ -567,6 +570,7 @@ function addSong(song){
   a.onended=()=>{if(current===t)skip(1)};
   const options=document.createElement('details');options.innerHTML='<summary>More</summary><div class="tools"><a download="paata-song.mp3">Download</a></div>';
   li.append(options);
+  if(song.sections&&song.hash&&!song.data.lyrics.trim())learning(li,a,song);
   const tools=options.querySelector('.tools');tools.querySelector('a').href=url;
   if(song.sections){
     const button=(parent,text,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;parent.append(b);return b};
@@ -575,6 +579,7 @@ function addSong(song){
       const wa=document.createElement('a');wa.href='https://wa.me/?text='+encodeURIComponent('A song for you: '+link);wa.target='_blank';wa.rel='noopener';wa.textContent='Send on WhatsApp';
       const p=document.createElement('p');p.className='hint';p.append(link,document.createElement('br'),wa);options.append(p);
       try{await navigator.clipboard.writeText(link)}catch{}
+      if(song.stats){song.stats.shared=true;tell(song)}
     }));
     button(tools,'Make a video',()=>work(async()=>{
       all.forEach(x=>x.pause());
@@ -598,6 +603,28 @@ function addSong(song){
     })).className='link';
   }
   $('#songs').prepend(li);$('#none').hidden=true;return {li,btn};
+}
+// What the listener does with a song teaches the next ones: a like or dislike, plays, time heard, sharing.
+function learning(li,a,song){
+  const s=song.stats||={rating:0,plays:0,seconds:0,shared:false};
+  const row=document.createElement('div');row.className='rate';
+  const buttons=[[1,'Good words'],[-1,'Weak words']].map(([value,text])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',s.rating===value);
+    b.onclick=()=>{s.rating=s.rating===value?0:value;buttons.forEach(([v,x])=>x.setAttribute('aria-pressed',s.rating===v));tell(song)};
+    row.append(b);return [value,b];
+  });
+  li.append(row);
+  let last=null;
+  a.addEventListener('play',()=>{if(a.currentTime<1)s.plays++;last=a.currentTime});
+  a.addEventListener('timeupdate',()=>{const step=a.currentTime-last;if(last!==null&&step>0&&step<2)s.seconds+=step;last=a.currentTime});
+  a.addEventListener('pause',()=>{if(s.seconds>=3)tell(song)});
+  song.length=()=>a.duration;
+}
+function tell(song){
+  const {length,...saved}=song,s=song.stats,d=song.data;
+  keep(saved);
+  ask('/api/feedback',{hash:song.hash,sig:song.sig,language:d.language,style:d.style,tone:d.tone,lyrics:plain(song.sections),
+    rating:s.rating,plays:s.plays,shared:s.shared,heard:s.seconds/(length?.()||Number(d.seconds)||60)}).catch(()=>{});
 }
 // Songs stay on this device. Each account sees its own, plus any made before signing in existed.
 function showSongs(){

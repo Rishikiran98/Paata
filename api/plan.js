@@ -1,6 +1,6 @@
-// POST /api/plan -> lyrics, section by section. Claude writes them if it has a key, else ElevenLabs does.
+// POST /api/plan -> lyrics, section by section, written by ElevenLabs with the notes the learning layer has gathered.
 import { signedIn } from './_auth.js';
-import { writes, write } from './_writer.js';
+import { notes } from './_learn.js';
 import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
 
 export const config = { maxDuration: 300 };
@@ -23,7 +23,8 @@ export default async function handler(req, res) {
     `Write fresh lyrics. ${TONES[tone]}`,
     voice === 'duet' ? 'It is a duet: a female and a male singer answer and tease each other in alternating verses, then share the chorus.' : '',
     OCCASIONS[occasion],
-    writes() ? 'Notice what is really funny or true here, and build on that.' : 'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
+    await notes(language),
+    'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
     length <= 30 ? 'One verse and a hook.' : length <= 60 ? 'One verse and a chorus.' : 'Several verses, a repeating chorus and a bridge.',
     line('Who it is about', who, 120),
     line('What they did', did, 400),
@@ -32,17 +33,6 @@ export default async function handler(req, res) {
     Number(take) > 1 ? `This is version ${Number(take) | 0}: take a clearly different angle and hook.` : '',
     String(previous).trim() ? `Here is the last draft. Keep its story but make it much funnier, with sharper jokes:\n${String(previous).slice(0, 1500)}` : '',
   ].filter(Boolean).join('\n').slice(0, 4100);
-
-  if (writes()) {
-    try {
-      const sections = await write({ brief: prompt, language, seconds: length });
-      if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
-      return res.status(200).json({ sections, by: 'Claude' });
-    } catch (e) {
-      console.error('write', e);
-      return res.status(502).json({ error: e.message });
-    }
-  }
 
   const r = await eleven('music/plan', { prompt, music_length_ms: length * 1000, model_id: 'music_v2_5' });
   if (!r.ok) return refused(res, r);
