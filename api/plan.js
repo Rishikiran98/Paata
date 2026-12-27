@@ -1,0 +1,44 @@
+// POST /api/plan -> lyrics, section by section. Planning costs no ElevenLabs credits.
+import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
+
+export const config = { maxDuration: 60 };
+
+export default async function handler(req, res) {
+  if (!ready(req, res)) return;
+  const { idea = '', who = '', did = '', phrase = '', language, style, voice, tone = 'funny', occasion = 'none', mix = false, seconds = 60, take = 1, previous = '' } = req.body || {};
+  const length = Number(seconds);
+  if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice] || !TONES[tone] || !(occasion in OCCASIONS) || !LENGTHS.includes(length))
+    return res.status(400).json({ error: 'Pick a language, style, voice, tone and length.' });
+  if (![idea, who, did].some(x => String(x).trim())) return res.status(400).json({ error: 'Tell me what the song is about.' });
+
+  const over = await spend(req, 'plan', 1, 40, 500);
+  if (over) return res.status(429).json({ error: over });
+
+  const line = (label, value, max) => (String(value).trim() ? `${label}: ${String(value).slice(0, max)}` : '');
+  const prompt = [
+    `An original ${STYLES[style]} song with ${VOICES[voice]}, sung in ${LANGUAGES[language]}.`,
+    mix && MIXES[language] ? `Mix in everyday English words the way people really talk (${MIXES[language]}).` : '',
+    `Write fresh lyrics. ${TONES[tone]}`,
+    OCCASIONS[occasion],
+    'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
+    length <= 30 ? 'One verse and a hook.' : length <= 60 ? 'One verse and a chorus.' : 'Several verses, a repeating chorus and a bridge.',
+    line('Who it is about', who, 120),
+    line('What they did', did, 400),
+    line('Their catchphrase', phrase, 120),
+    line('More', idea, 1000),
+    Number(take) > 1 ? `This is version ${Number(take) | 0}: take a clearly different angle and hook.` : '',
+    String(previous).trim() ? `Here is the last draft. Keep its story but make it much funnier, with sharper jokes:\n${String(previous).slice(0, 1500)}` : '',
+  ].filter(Boolean).join('\n').slice(0, 4100);
+
+  const r = await eleven('music/plan', { prompt, music_length_ms: length * 1000, model_id: 'music_v2_5' });
+  if (!r.ok) return refused(res, r);
+  const plan = await r.json();
+  const parts = plan.chunks || plan.composition_plan?.chunks || plan.sections || [];
+  const sections = parts.map(c => {
+    const lines = String(c.text ?? [c.section_name && `[${c.section_name}]`, ...(c.lines || [])].filter(Boolean).join('\n')).split('\n');
+    const label = /^\s*\[.*\]\s*$/.test(lines[0] || '') ? lines.shift().trim().slice(1, -1) : 'Section';
+    return { label, lyrics: lines.join('\n').trim(), ms: Number(c.duration_ms) || 10000 };
+  });
+  if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
+  res.status(200).json({ sections });
+}
