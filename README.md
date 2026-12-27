@@ -25,11 +25,11 @@ The buy buttons appear only when Google sign-in, Upstash Redis and both Stripe v
 
 1. Get ElevenLabs' written approval first. Their API terms limit offering the Music Service to third parties.
 2. In the Stripe dashboard create a restricted key that can only write Checkout Sessions (it starts `rk_`), and add it in Vercel as a Sensitive variable named `STRIPE_SECRET_KEY`.
-3. In Stripe add a webhook endpoint `https://YOUR-SITE/api/stripe-webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Add its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`.
+3. In Stripe add a webhook endpoint `https://YOUR-SITE/api/stripe-webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed`. Add its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`.
 4. Redeploy. Try it with test keys and Stripe's test card before using live keys.
 5. Add your contact email and check the terms and 14-day refund rule in `policies.html`, and move the Vercel project to Pro.
 
-Packs and prices are in `api/_credits.js`. With payments on, each account gets `SIGNUP_FREE_MINUTES` (default 60) once, then buys more; the daily limits below no longer apply to songs. At $0.15 a minute, a fully used 60 minutes costs you about $9 per sign-up, so set a credit limit on your ElevenLabs key. Refunds and disputes are handled in Stripe and do not remove minutes by themselves.
+Packs and prices are in `api/_credits.js`. With payments on, each account gets `SIGNUP_FREE_MINUTES` (default 60) once, then buys more; the daily limits below no longer apply to songs. At $0.15 a minute, a fully used 60 minutes costs you about $9 per sign-up, so set a credit limit on your ElevenLabs key. Refund in the Stripe dashboard: the matching share of minutes is removed (never below zero). A dispute removes that purchase's minutes, and winning it gives them back.
 
 ## Your own account
 Set `OWNER_EMAILS` to your Google email in Vercel, redeploy, then sign out and in again. That account has no limits and never pays. ElevenLabs still charges you for what it generates.

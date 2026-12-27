@@ -24,6 +24,7 @@ export default async function handler(req, res) {
       body: new URLSearchParams({
         mode: 'payment',
         integration_identifier: 'paata_minutes_qkzvmtra',
+        'payment_intent_data[metadata][app]': 'paata',
         success_url: `${site}/?paid=1`,
         cancel_url: `${site}/`,
         client_reference_id: user.id,

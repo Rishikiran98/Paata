@@ -1,6 +1,6 @@
-// Stripe calls this after a payment. It is the only place bought time is added.
+// Stripe calls this after a payment, refund or dispute. It is the only place bought time is added or taken back.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { paid, grant } from './_credits.js';
+import { paid, grant, purchase, clawback } from './_credits.js';
 
 export function genuine(body, header, secret, now = Date.now()) {
   const parts = String(header).split(',').map(p => p.split('='));
@@ -16,15 +16,29 @@ export async function POST(request) {
   const body = await request.text();
   if (!genuine(body, request.headers.get('stripe-signature'), process.env.STRIPE_WEBHOOK_SECRET)) return new Response('Bad signature.', { status: 400 });
   const event = JSON.parse(body);
-  const s = event.data?.object;
-  const done = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type);
-  if (done && s.payment_status === 'paid' && s.metadata?.app === 'paata') {
-    try {
-      await grant(s.id, s.metadata.user, Number(s.metadata.seconds));
-    } catch (e) {
-      console.error('grant', e);
-      return new Response('Try again.', { status: 500 }); // Stripe retries.
-    }
+  try {
+    return await handle(event.type, event.data?.object || {});
+  } catch (e) {
+    console.error('webhook', event.type, e);
+    return new Response('Try again.', { status: 500 }); // Stripe retries.
   }
-  return new Response('ok');
+}
+
+async function handle(type, o) {
+  const ok = new Response('ok');
+  if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
+    if (o.payment_status === 'paid' && o.metadata?.app === 'paata') await grant(o.id, o.metadata.user, Number(o.metadata.seconds), o.payment_intent);
+  } else if (type === 'charge.refunded' && o.payment_intent) {
+    const bought = await purchase(o.payment_intent);
+    // Ours but not credited yet: ask Stripe to send this again later.
+    if (!bought) return o.metadata?.app === 'paata' ? new Response('Not credited yet.', { status: 500 }) : ok;
+    // A part refund removes the same share of the minutes.
+    await clawback(o.payment_intent, bought.user, 'refund', Math.round(bought.seconds * o.amount_refunded / o.amount));
+  } else if ((type === 'charge.dispute.created' || type === 'charge.dispute.closed') && o.payment_intent) {
+    const bought = await purchase(o.payment_intent);
+    if (!bought) return ok;
+    if (type === 'charge.dispute.created') await clawback(o.payment_intent, bought.user, 'dispute', bought.seconds);
+    else if (o.status === 'won' || o.status === 'warning_closed') await clawback(o.payment_intent, bought.user, 'won');
+  }
+  return ok;
 }
