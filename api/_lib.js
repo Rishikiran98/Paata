@@ -5,6 +5,7 @@ import { session, owner } from './_auth.js';
 export const LANGUAGES = { te: 'Telugu (తెలుగు script)', hi: 'Hindi (Devanagari script)', ta: 'Tamil (தமிழ் script)', en: 'English' };
 export const MIXES = { te: 'Tenglish', hi: 'Hinglish', ta: 'Tanglish' };
 export const STYLES = {
+  auto: '',
   indie: 'intimate independent bedroom indie folk, fingerpicked acoustic guitar, soft brushed drums',
   melody: 'warm Indian film-style melody, flute, strings, gentle tabla',
   folk: 'energetic South Asian folk, dhol and hand percussion, call and response',
@@ -23,8 +24,9 @@ export const STYLES = {
   dance: 'upbeat electronic dance pop, four-on-the-floor kick, big build and drop',
   punk: 'energetic pop punk, distorted guitars, fast drums, shout-along chorus',
 };
-export const VOICES = { female: 'female lead vocal', male: 'male lead vocal', duet: 'male and female duet, trading verses and singing the chorus together' };
+export const VOICES = { auto: 'lead vocal', female: 'female lead vocal', male: 'male lead vocal', duet: 'male and female duet, trading verses and singing the chorus together' };
 export const TONES = {
+  auto: '',
   funny: 'Make it genuinely funny: playful wordplay, comic timing, a surprising twist and a chorus worth repeating. Tease kindly, never cruelly.',
   heartfelt: 'Make it heartfelt and sincere, with quiet, honest moments and no clichés.',
   romantic: 'Make it romantic and tender, specific to these people rather than generic.',

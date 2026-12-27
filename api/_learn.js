@@ -95,3 +95,9 @@ export async function polish(sections, language, brief) {
     return sections;
   }
 }
+
+// Only what has been learnt from listeners, for the one-step path that keeps the request short.
+export async function learnt(language) {
+  if (!stores()) return '';
+  try { return (await redis('GET', `paata:lessons:${language}`)) || ''; } catch (e) { console.error('lessons', e); return ''; }
+}

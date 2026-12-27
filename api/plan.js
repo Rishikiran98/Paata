@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
   const { idea = '', who = '', did = '', phrase = '', language, style, voice, tone = 'funny', occasion = 'none', mix = false, seconds = 60, take = 1, previous = '' } = req.body || {};
   const length = Number(seconds);
-  if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice] || !TONES[tone] || !(occasion in OCCASIONS) || !LENGTHS.includes(length))
+  if (!LANGUAGES[language] || !Object.hasOwn(STYLES, style) || !VOICES[voice] || !Object.hasOwn(TONES, tone) || !(occasion in OCCASIONS) || !LENGTHS.includes(length))
     return res.status(400).json({ error: 'Pick a language, style, voice, tone and length.' });
   if (![idea, who, did].some(x => String(x).trim())) return res.status(400).json({ error: 'Tell me what the song is about.' });
 

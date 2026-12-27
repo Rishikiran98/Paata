@@ -213,9 +213,9 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
       <div class="langs" hidden><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te"><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en" checked><span>English</span></label></div></div>
       <details class="more card"><summary>More options</summary>
         <label class="check" hidden><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
-        <div class="field"><b><label for="style">Style</label></b><select id="style" name="style"><optgroup label="Indian and everyday"><option value="indie">Bedroom indie</option><option value="melody">Film melody</option><option value="folk">Folk beat</option><option value="lofi">Lo-fi</option><option value="pop">Pop</option></optgroup><optgroup label="Western genres"><option value="acoustic">Acoustic ballad</option><option value="rock">Indie rock</option><option value="synth">Synth-pop</option><option value="dream">Dream pop</option><option value="rnb">R&B</option><option value="soul">Soul</option><option value="hiphop">Hip-hop</option><option value="country">Country</option><option value="jazz">Jazz</option><option value="reggae">Reggae</option><option value="dance">Dance</option><option value="punk">Pop punk</option></optgroup></select></div>
-        <div class="field"><b>Singer</b><div class="pills"><label><input type="radio" name="voice" value="female" checked><span>Female</span></label><label><input type="radio" name="voice" value="male"><span>Male</span></label><label><input type="radio" name="voice" value="duet"><span>Duet</span></label></div></div>
-        <div class="field"><b>Mood</b><div class="pills"><label><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
+        <div class="field"><b><label for="style">Style</label></b><select id="style" name="style"><option value="auto" selected>Auto</option><optgroup label="Indian and everyday"><option value="indie">Bedroom indie</option><option value="melody">Film melody</option><option value="folk">Folk beat</option><option value="lofi">Lo-fi</option><option value="pop">Pop</option></optgroup><optgroup label="Western genres"><option value="acoustic">Acoustic ballad</option><option value="rock">Indie rock</option><option value="synth">Synth-pop</option><option value="dream">Dream pop</option><option value="rnb">R&B</option><option value="soul">Soul</option><option value="hiphop">Hip-hop</option><option value="country">Country</option><option value="jazz">Jazz</option><option value="reggae">Reggae</option><option value="dance">Dance</option><option value="punk">Pop punk</option></optgroup></select></div>
+        <div class="field"><b>Singer</b><div class="pills"><label><input type="radio" name="voice" value="auto" checked><span>Auto</span></label><label><input type="radio" name="voice" value="female"><span>Female</span></label><label><input type="radio" name="voice" value="male"><span>Male</span></label><label><input type="radio" name="voice" value="duet"><span>Duet</span></label></div></div>
+        <div class="field"><b>Mood</b><div class="pills"><label><input type="radio" name="tone" value="auto" checked><span>Auto</span></label><label><input type="radio" name="tone" value="funny"><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
         <div class="field"><b>Length</b><div class="pills"><label><input type="radio" name="seconds" value="30"><span>30 sec</span></label><label><input type="radio" name="seconds" value="60" checked><span>1 min</span></label><label><input type="radio" name="seconds" value="120"><span>2 min</span></label><label><input type="radio" name="seconds" value="180"><span>3 min</span></label><label><input type="radio" name="seconds" value="300"><span>5 min</span></label></div></div>
         <details><summary>I have my own lyrics</summary><p class="hint">Leave a blank line between verses.</p><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
       </details>
@@ -270,6 +270,8 @@ $$('[data-inspire]').forEach(b=>b.onclick=()=>{
   f.elements.style.value=style;f.elements.tone.value=tone;
   (b.closest('#f')?f.idea:$('#hello')).value=text;
 });
+// Typing your own line puts the sound and mood back to Auto.
+f.idea.addEventListener('input',()=>{f.elements.style.value='auto';f.elements.tone.value='auto'});
 // What was typed on the front page is carried into the app, through sign-in if there is one.
 $('#begin').onclick=()=>{
   f.idea.value=$('#hello').value;
@@ -403,6 +405,15 @@ async function sing(data,sections,title){
   keep(song);
   return addSong(song);
 }
+// One step: the line goes to the music model, which writes and sings it.
+async function compose(data){
+  const r=await ask('/api/song',{idea:data.idea,language:data.language,style:data.style,voice:data.voice,tone:data.tone,seconds:data.seconds}).finally(wallet);
+  const packed=r.headers.get('x-lyrics');
+  const sections=packed?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(packed),c=>c.charCodeAt(0)))):undefined;
+  const song={id:Date.now(),owner:me?.id,title:titleOf(data),meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
+  keep(song);
+  return addSong(song);
+}
 async function work(job){
   if(busy||!allowed())return;
   busy=true;go.disabled=true;go.textContent='Composing…';
@@ -418,10 +429,8 @@ f.onsubmit=e=>{
   const data=settings();
   if(!check(data))return;
   work(async()=>{
-    status.textContent='Writing your song. Longer songs take a few minutes, so keep this page open.';
-    const sections=await draft(data);
-    status.textContent='Singing it…';
-    const {btn}=await sing(data,sections,titleOf(data));
+    status.textContent='Making your song. Longer songs take a few minutes, so keep this page open.';
+    const {btn}=data.lyrics.trim()?await sing(data,await draft(data),titleOf(data)):await compose(data);
     openView('songs');btn.click();
   });
 };

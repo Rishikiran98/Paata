@@ -1,7 +1,8 @@
-// POST /api/song -> MP3 sung from lyric sections. This is the call that costs credits.
+// POST /api/song -> MP3 from the listener's line, or from lyric sections. This is the call that costs credits.
 import { signedIn, session, owner } from './_auth.js';
 import { paid, welcome, take, giveBack } from './_credits.js';
-import { LANGUAGES, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend, idOf, sign } from './_lib.js';
+import { learnt } from './_learn.js';
+import { LANGUAGES, TONES, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend, idOf, sign } from './_lib.js';
 
 export const config = { maxDuration: 300 };
 
@@ -20,13 +21,44 @@ export function fit(sections, total) {
   return out;
 }
 
+// The detailed reply is multipart: one part of JSON about the song, one part of audio.
+export function unpack(body, type = '') {
+  const boundary = /boundary="?([^";]+)"?/i.exec(type || '')?.[1];
+  if (!boundary) throw new Error(`unexpected reply type ${type}`);
+  const mark = Buffer.from(`--${boundary}`);
+  let audio, written = [], at = body.indexOf(mark);
+  while (at !== -1) {
+    const next = body.indexOf(mark, at + mark.length);
+    if (next === -1) break;
+    const part = body.subarray(at + mark.length, next);
+    const gap = part.indexOf('\r\n\r\n');
+    if (gap !== -1) {
+      const head = part.subarray(0, gap).toString().toLowerCase();
+      const content = part.subarray(gap + 4, part.length - 2);
+      if (head.includes('application/json')) {
+        const plan = JSON.parse(content.toString()).composition_plan || {};
+        written = (plan.chunks || plan.sections || []).map(c => {
+          const lines = c.lines ? [...c.lines] : String(c.text || '').split('\n');
+          const tag = /^\s*\[(.*)\]\s*$/.exec(lines[0] || '');
+          if (tag) lines.shift();
+          return { label: tag?.[1] || c.section_name || 'Section', lyrics: lines.join('\n').trim(), ms: Number(c.duration_ms) || 10000 };
+        }).filter(x => x.lyrics);
+      } else audio = content;
+    }
+    at = next;
+  }
+  return { audio, written };
+}
+
 export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
-  const { sections, language, style, voice, seconds } = req.body || {};
+  const { sections, language, style, voice, seconds, idea, tone = 'auto' } = req.body || {};
   const length = Number(seconds);
-  if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice] || !LENGTHS.includes(length))
+  if (!LANGUAGES[language] || !Object.hasOwn(STYLES, style) || !VOICES[voice] || !Object.hasOwn(TONES, tone) || !LENGTHS.includes(length))
     return res.status(400).json({ error: 'Pick a language, style, voice and length.' });
-  if (!Array.isArray(sections) || !sections.length || !sections.some(s => String(s?.lyrics || '').trim()))
+  // One step: the listener's line goes straight to the music model, which writes and sings it.
+  const direct = typeof idea === 'string' && idea.trim() !== '';
+  if (!direct && (!Array.isArray(sections) || !sections.length || !sections.some(s => String(s?.lyrics || '').trim())))
     return res.status(400).json({ error: 'There are no lyrics to sing yet.' });
 
   const minutes = name => (Number(process.env[name]) || 0) * 60;
@@ -48,11 +80,11 @@ export default async function handler(req, res) {
   // A song that fails must not cost the account any minutes.
   const refund = () => (buyer ? giveBack(buyer, length).catch(e => console.error('refund owed', buyer, length, e)) : null);
 
-  const styles = [...STYLES[style].split(', '), `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];
+  const styles = [...STYLES[style].split(', ').filter(Boolean), `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];
   // In a duet the verses alternate between the two singers and choruses are shared.
   let verse = 0;
   const singer = label => (voice !== 'duet' ? VOICES[voice] : /chorus|hook|bridge/i.test(label) ? 'male and female duet singing together in harmony' : verse++ % 2 ? 'male lead vocal' : 'female lead vocal');
-  const chunks = fit(sections.map(s => ({ label: String(s?.label || 'Verse').replace(/[[\]\n]/g, '').slice(0, 40), lyrics: String(s?.lyrics || ''), ms: s?.ms })), length * 1000)
+  const chunks = direct ? [] : fit(sections.map(s => ({ label: String(s?.label || 'Verse').replace(/[[\]\n]/g, '').slice(0, 40), lyrics: String(s?.lyrics || ''), ms: s?.ms })), length * 1000)
     .map(s => ({
       text: [`[${s.label}]`, ...s.lyrics.split('\n').map(l => l.trim().slice(0, 200)).filter(Boolean).slice(0, 29)].join('\n'),
       duration_ms: s.ms,
@@ -61,19 +93,40 @@ export default async function handler(req, res) {
       context_adherence: 'high',
     }));
 
+  // Say only what the listener chose, so the model is free to arrange the rest.
+  const notes = direct ? await learnt(language) : '';
+  const prompt = direct && [
+    idea.trim().slice(0, 1000),
+    STYLES[style],
+    voice === 'auto' ? '' : VOICES[voice],
+    TONES[tone],
+    `Sung in ${LANGUAGES[language].split(' (')[0]}.`,
+    notes && `Lyric writing notes: ${notes}`,
+  ].filter(Boolean).join('\n').slice(0, 4100);
+
   // Five minutes at 128 kbps is over Vercel's 4.5 MB reply limit, so it is sent at 96.
-  let audio;
+  const format = `output_format=mp3_44100_${length > 180 ? 96 : 128}`;
+  let audio, written = [];
   try {
-    const r = await eleven(`music?output_format=mp3_44100_${length > 180 ? 96 : 128}`, { composition_plan: { chunks }, model_id: 'music_v2_5' });
+    const r = direct
+      ? await eleven(`music/detailed?${format}`, { prompt, music_length_ms: length * 1000, model_id: 'music_v2_5' })
+      : await eleven(`music?${format}`, { composition_plan: { chunks }, model_id: 'music_v2_5' });
     if (!r.ok) {
       await refund();
       return refused(res, r);
     }
-    audio = Buffer.from(await r.arrayBuffer());
+    const body = Buffer.from(await r.arrayBuffer());
+    if (direct) ({ audio, written } = unpack(body, r.headers.get('content-type')));
+    else audio = body;
+    if (!audio?.length) throw new Error('no audio in the reply');
   } catch (e) {
     console.error('song', e);
     await refund();
     return res.status(502).json({ error: 'The song did not finish. Try again.' });
+  }
+  if (written.length) {
+    const packed = Buffer.from(JSON.stringify(written)).toString('base64');
+    if (packed.length < 12000) res.setHeader('x-lyrics', packed);
   }
   const id = idOf(audio);
   res.setHeader('content-type', 'audio/mpeg');

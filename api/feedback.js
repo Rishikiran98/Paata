@@ -9,7 +9,7 @@ export const config = { maxDuration: 120 };
 export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
   const { hash, sig, language, style, tone, lyrics = '', rating = 0, plays = 0, heard = 0, shared = false } = req.body || {};
-  if (!hash || !sig || !signed(hash, sig) || !LANGUAGES[language] || !STYLES[style] || !TONES[tone] || !String(lyrics).trim())
+  if (!hash || !sig || !signed(hash, sig) || !LANGUAGES[language] || !Object.hasOwn(STYLES, style) || !Object.hasOwn(TONES, tone) || !String(lyrics).trim())
     return res.status(400).json({ error: 'That song cannot be rated.' });
   if (!stores()) return res.status(200).json({ saved: false });
   if (await spend(req, 'feedback', 1, 300, 5000)) return res.status(429).json({ error: 'Too many ratings today.' });
