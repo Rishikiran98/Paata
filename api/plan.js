@@ -1,6 +1,6 @@
 // POST /api/plan -> lyrics, section by section, written by ElevenLabs with the notes the learning layer has gathered.
 import { signedIn } from './_auth.js';
-import { notes } from './_learn.js';
+import { notes, polish } from './_learn.js';
 import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
 
 export const config = { maxDuration: 300 };
@@ -44,5 +44,5 @@ export default async function handler(req, res) {
     return { label, lyrics: lines.join('\n').trim(), ms: Number(c.duration_ms) || 10000 };
   });
   if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
-  res.status(200).json({ sections, by: 'ElevenLabs' });
+  res.status(200).json({ sections: await polish(sections, language, prompt), by: 'ElevenLabs' });
 }
