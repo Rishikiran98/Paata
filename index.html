@@ -90,6 +90,11 @@ summary{cursor:pointer;font-size:.85rem}
 .words i{display:block;font:italic .82rem/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:6px}
 .words small{display:block;margin:14px 0 6px;font:500 .65rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
+.takes{list-style:none;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;align-items:stretch}
+.takes li{flex:0 0 92%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.takes .words{max-height:52vh;overflow-y:auto}
+.takes .row{margin-top:14px}
+@media (min-width:900px){.takes li{flex-basis:47%}}
 #editor h3{margin-top:18px;font-size:1.05rem}
 #editor textarea{font:400 1.1rem/1.6 var(--serif)}
 #install{text-align:center;margin-top:28px}
@@ -195,7 +200,7 @@ summary{cursor:pointer;font-size:.85rem}
         <div class="field"><b>How many versions</b><div class="pills"><label><input type="radio" name="count" value="1" checked><span>1</span></label><label><input type="radio" name="count" value="2"><span>2</span></label><label><input type="radio" name="count" value="3"><span>3</span></label></div></div>
         <div id="wallet" hidden><p class="hint" id="minutes"></p><div class="packs" id="packs"></div><p class="hint"><a href="/policies.html" target="_blank">Terms, privacy and refunds</a></p></div>
         <button class="go block" id="make">Make my song</button>
-        <button class="alt block" type="button" id="preview">Show me the lyrics first</button>
+        <button class="alt block" type="button" id="preview">Give me 3 ideas first</button>
         <div class="row"><button class="alt" type="button" data-step="2">Back</button></div>
       </div>
       <p class="swipe">Swipe left or right to move between steps</p>
@@ -439,10 +444,35 @@ function edit(data,sections,title){
     });
   };
 }
+// Three takes side by side: swipe, then sing the one you like.
+function takes(data,drafts){
+  openView('create');f.hidden=true;editor.hidden=false;editor.innerHTML='<h2>Pick one</h2><p class="sub">Swipe across and sing the one you like.</p><ul class="takes"></ul>';
+  const list=editor.querySelector('ul');
+  drafts.forEach((sections,i)=>{
+    const li=document.createElement('li'),body=words(sections),row=document.createElement('div'),sung=document.createElement('button'),change=document.createElement('button'),num=document.createElement('p');
+    num.className='hint';num.textContent=`${i+1} of ${drafts.length}`;row.className='row';
+    change.type=sung.type='button';change.className='alt';change.textContent='Edit';sung.className='go';sung.textContent='Sing this';
+    change.onclick=()=>edit(data,sections,titleOf(data));
+    sung.onclick=()=>work(async()=>{
+      status.textContent='Singing it. Keep this page open.';
+      const {btn}=await sing(data,sections,titleOf(data));
+      openView('songs');btn.click();
+    });
+    row.append(change,sung);li.append(num,body,row);list.append(li);
+  });
+  const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Back';back.onclick=showForm;editor.append(back);
+}
 preview.onclick=()=>{
   const data=settings();
   if(!check(data))return;
-  work(async()=>{status.textContent='Writing the lyrics…';edit(data,await draft(data),titleOf(data))});
+  work(async()=>{
+    if(data.lyrics.trim()){edit(data,await draft(data),titleOf(data));return}
+    status.textContent='Writing three ideas. This can take a minute or two.';
+    const all=await Promise.allSettled([1,2,3].map(take=>draft(data,{take})));
+    const got=all.filter(r=>r.status==='fulfilled').map(r=>r.value);
+    if(!got.length)throw all[0].reason;
+    takes(data,got);
+  });
 };
 
 async function share(song){

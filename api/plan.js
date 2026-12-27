@@ -3,7 +3,14 @@ import { signedIn } from './_auth.js';
 import { writes, write } from './_writer.js';
 import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
 
-export const config = { maxDuration: 120 };
+export const config = { maxDuration: 300 };
+
+// Three takes are asked for at once, so each is given its own direction.
+const ANGLES = [
+  'a loud party banger built on one shoutable hook',
+  'a comedy sketch in song, with characters talking back to each other',
+  'absurdly over-dramatic, treating this small thing like a great heartbreak or an epic battle',
+];
 
 export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
@@ -23,7 +30,8 @@ export default async function handler(req, res) {
     `Write fresh lyrics. ${TONES[tone]}`,
     voice === 'duet' ? 'It is a duet: a female and a male singer answer and tease each other in alternating verses, then share the chorus.' : '',
     OCCASIONS[occasion],
-    'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
+    writes() ? 'Notice what is really funny or true here, and build on that.' : 'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
+    writes() && tone === 'funny' ? `This take is ${ANGLES[(Math.max(1, Number(take) | 0) - 1) % 3]}.` : '',
     length <= 30 ? 'One verse and a hook.' : length <= 60 ? 'One verse and a chorus.' : 'Several verses, a repeating chorus and a bridge.',
     line('Who it is about', who, 120),
     line('What they did', did, 400),

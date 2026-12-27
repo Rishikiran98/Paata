@@ -9,7 +9,7 @@ Songs from 30 seconds to 5 minutes in Telugu, Hindi, Tamil or English, made with
 3. Redeploy.
 
 ## Better lyrics
-Add `ANTHROPIC_API_KEY` (from https://console.anthropic.com) and redeploy. Claude then writes the lyrics, with rules for rhythm and rhyme in each language. Without it, ElevenLabs writes them. Set a monthly spend limit on the Anthropic account. `LYRICS_MODEL` changes the model (default `claude-sonnet-5-6`).
+Add `ANTHROPIC_API_KEY` (from https://console.anthropic.com) and redeploy. Claude then writes the lyrics, with rules for rhythm and rhyme in each language. Without it, ElevenLabs writes them. Set a monthly spend limit on the Anthropic account. `LYRICS_MODEL` changes the model (default `claude-opus-5-6`).
 
 ## Google sign-in
 1. In https://console.cloud.google.com create an OAuth client ID of type **Web application**.
