@@ -1,6 +1,6 @@
 // GET -> packs and balance. POST {pack} -> a Stripe Checkout page for that pack.
 import { session, owner } from './_auth.js';
-import { paid, PACKS, balance } from './_credits.js';
+import { paid, PACKS, balance, welcome } from './_credits.js';
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
@@ -8,8 +8,10 @@ export default async function handler(req, res) {
   const user = session(req);
   if (req.method === 'GET' && owner(req)) return res.status(200).json({ enabled: true, owner: true });
   try {
-    if (req.method === 'GET')
-      return res.status(200).json({ enabled: true, packs: PACKS, seconds: user ? await balance(user.id) : 0, freeMinutes: Number(process.env.DAILY_VISITOR_MINUTES) || 1 });
+    if (req.method === 'GET') {
+      if (user) await welcome(user.id);
+      return res.status(200).json({ enabled: true, packs: PACKS, seconds: user ? await balance(user.id) : 0 });
+    }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' });
     if (!user) return res.status(401).json({ error: 'Sign in with Google first.' });
     const name = String(req.body?.pack);

@@ -1,6 +1,6 @@
 // POST /api/song -> MP3 sung from lyric sections. This is the call that costs credits.
-import { signedIn, session } from './_auth.js';
-import { paid, take, giveBack } from './_credits.js';
+import { signedIn, session, owner } from './_auth.js';
+import { paid, welcome, take, giveBack } from './_credits.js';
 import { LANGUAGES, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend, idOf, sign } from './_lib.js';
 
 export const config = { maxDuration: 300 };
@@ -30,20 +30,22 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'There are no lyrics to sing yet.' });
 
   const minutes = name => (Number(process.env[name]) || 0) * 60;
-  // The free daily time is used first. After that a song comes whole out of bought time.
-  const selling = paid();
-  const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || (selling ? 60 : 600), minutes('DAILY_SITE_MINUTES') || 3600);
-  const buyer = over && selling ? session(req)?.id : null;
-  if (over && !selling) return res.status(429).json({ error: over });
-  if (over) {
+  // With payments on, a song comes out of the account's minutes: the free ones given at
+  // sign-up, then bought ones. Without payments there is a free daily limit instead.
+  const buyer = paid() && !owner(req) ? session(req)?.id : null;
+  if (buyer) {
     try {
-      if (!(await take(buyer, length))) return res.status(402).json({ error: 'Not enough free or paid minutes for this length. Buy more, or pick a shorter song.' });
+      await welcome(buyer);
+      if (!(await take(buyer, length))) return res.status(402).json({ error: 'Not enough minutes for this length. Buy more, or pick a shorter song.' });
     } catch (e) {
       console.error('take', e);
       return res.status(502).json({ error: 'Could not check your minutes. Try again.' });
     }
+  } else {
+    const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || 600, minutes('DAILY_SITE_MINUTES') || 3600);
+    if (over) return res.status(429).json({ error: over });
   }
-  // A song that fails must not cost bought time.
+  // A song that fails must not cost the account any minutes.
   const refund = () => (buyer ? giveBack(buyer, length).catch(e => console.error('refund owed', buyer, length, e)) : null);
 
   const styles = [...STYLES[style].split(', '), `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];

@@ -288,9 +288,10 @@ function account(){
     google.accounts.id.renderButton(spot,{theme:'outline',size:'large',shape:'pill',text:'continue_with'});
   }
 }
-const started=fetch('/api/auth').then(r=>r.ok?r.json():{}).catch(()=>({})).then(({clientId,user})=>{
+const started=fetch('/api/auth').then(r=>r.ok?r.json():{}).catch(()=>({})).then(({clientId,user,free})=>{
   if(!clientId){$('#start').hidden=false;$('#joinNote').textContent='No sign-up needed.';show();return}
   needsSignIn=true;me=user;account();show();
+  if(free)$('#joinNote').textContent=`One button does both. New accounts get ${free} free minutes of songs.`;
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>{google.accounts.id.initialize({client_id:clientId,callback:async({credential})=>{
     try{me=(await (await ask('/api/auth',{credential})).json()).user;wallet();account();showSongs();show('create');step(1)}
@@ -333,7 +334,7 @@ async function wallet(){
   $('#wallet').hidden=!w.enabled||!me;
   if(!w.enabled)return;
   if(w.owner){$('#minutes').textContent='Free and unlimited for you.';$('#packs').innerHTML='';return}
-  $('#minutes').textContent=`Free each day: ${w.freeMinutes} min. Paid minutes left: ${Math.round(w.seconds/6)/10}.`;
+  $('#minutes').textContent=`Minutes left: ${Math.round(w.seconds/6)/10}.`;
   const packs=$('#packs');packs.innerHTML='';
   for(const [pack,{minutes,cents}] of Object.entries(w.packs)){
     const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=`${minutes} min · $${(cents/100).toFixed(2)}`;
