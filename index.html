@@ -81,10 +81,6 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tiles button{display:flex;align-items:center;gap:10px;min-height:72px;border:0;border-radius:16px;padding:12px;text-align:left;color:var(--ink);font:600 .9rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;background:hsl(var(--h) 60% 93%)}
 .tiles svg{flex:none;font-size:1.4rem}
-#recent ul{list-style:none;display:grid;gap:12px}
-#recent li{display:flex;align-items:center;gap:12px}
-#recent .round{background:var(--chip);border-radius:12px;width:48px;height:48px;font-size:1.1rem}
-#recent li .round:last-child{background:none}
 .cover{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:1.3rem;color:hsl(var(--h) 45% 28%);background:hsl(var(--h) 55% 90%)}
 #songs{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .track{border-radius:10px;padding:8px 6px}
@@ -213,31 +209,15 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
         <div class="row"><button class="alt" type="button" data-inspire>Inspire me</button><button class="go" id="make">Create</button></div>
       </div>
       <div class="langs"><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te" checked><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en"><span>English</span></label></div></div>
-      <div class="opts"><button type="button" data-opt="voice"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg>Voice</button><button type="button" data-opt="tone"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM8 14c2 2.5 6 2.5 8 0M9 9h.01M15 9h.01"/></svg>Mood</button><button type="button" data-opt="seconds"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2"/></svg>Length</button><button type="button" data-opt="lyrics"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>My lyrics</button></div>
-      <button class="link" type="button" id="preview">Give me 3 ideas first</button>
       <details class="more card"><summary>More options</summary>
         <label class="check"><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
         <div class="field"><b><label for="style">Style</label></b><select id="style" name="style"><optgroup label="Indian and everyday"><option value="indie">Bedroom indie</option><option value="melody">Film melody</option><option value="folk">Folk beat</option><option value="lofi">Lo-fi</option><option value="pop">Pop</option></optgroup><optgroup label="Western genres"><option value="acoustic">Acoustic ballad</option><option value="rock">Indie rock</option><option value="synth">Synth-pop</option><option value="dream">Dream pop</option><option value="rnb">R&B</option><option value="soul">Soul</option><option value="hiphop">Hip-hop</option><option value="country">Country</option><option value="jazz">Jazz</option><option value="reggae">Reggae</option><option value="dance">Dance</option><option value="punk">Pop punk</option></optgroup></select></div>
         <div class="field"><b>Singer</b><div class="pills"><label><input type="radio" name="voice" value="female" checked><span>Female</span></label><label><input type="radio" name="voice" value="male"><span>Male</span></label><label><input type="radio" name="voice" value="duet"><span>Duet</span></label></div></div>
-        <div class="field"><b>Tone</b><div class="pills"><label><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
+        <div class="field"><b>Mood</b><div class="pills"><label><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
         <div class="field"><b>Length</b><div class="pills"><label><input type="radio" name="seconds" value="30"><span>30 sec</span></label><label><input type="radio" name="seconds" value="60" checked><span>1 min</span></label><label><input type="radio" name="seconds" value="120"><span>2 min</span></label><label><input type="radio" name="seconds" value="180"><span>3 min</span></label><label><input type="radio" name="seconds" value="300"><span>5 min</span></label></div></div>
-        <div class="field"><b>How many versions</b><div class="pills"><label><input type="radio" name="count" value="1" checked><span>1</span></label><label><input type="radio" name="count" value="2"><span>2</span></label><label><input type="radio" name="count" value="3"><span>3</span></label></div></div>
-        <div class="field"><b><label for="occasion">Occasion</label></b><select id="occasion" name="occasion"><option value="none">Any</option><option value="birthday">Birthday roast</option><option value="wedding">Wedding</option><option value="farewell">Farewell</option><option value="apology">Apology</option><option value="hostel">Hostel memories</option></select></div>
-        <details><summary>Add who, what they did, their catchphrase</summary>
-          <input type="text" name="who" maxlength="120" placeholder="Who is it about?" aria-label="Who is it about?">
-          <input type="text" name="did" maxlength="400" placeholder="What did they do?" aria-label="What did they do?">
-          <input type="text" name="phrase" maxlength="120" placeholder="Their catchphrase" aria-label="Their catchphrase">
-        </details>
         <details><summary>I have my own lyrics</summary><p class="hint">Leave a blank line between verses.</p><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
       </details>
     </form>
-    <div id="picks"><h3 class="shelf">Quick picks</h3><div class="tiles">
-      <button type="button" style="--h:14" data-idea="It is my friend’s birthday and he still owes everyone a treat" data-occasion="birthday"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-8H4zM12 12V7M12 4v.01"/></svg><span>Birthday roast</span></button>
-      <button type="button" style="--h:228" data-idea="I forgot the plan we made and now I have to say sorry" data-occasion="apology"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg><span>Say sorry</span></button>
-      <button type="button" style="--h:145" data-idea="My boss says quick call and it takes two hours" data-occasion="none"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4h6v4"/></svg><span>Office rant</span></button>
-      <button type="button" style="--h:45" data-idea="My cousin is getting married and the whole family has to dance" data-occasion="wedding"><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 15a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Wedding dance</span></button>
-    </div></div>
-    <div id="recent" hidden><h3 class="shelf">Your songs</h3><ul></ul></div>
     <div id="wallet" hidden><p class="hint" id="minutes"></p><div class="packs" id="packs"></div><p class="hint"><a href="/policies.html" target="_blank">Terms, privacy and refunds</a></p></div>
     <div id="editor" class="card" hidden></div>
   </section>
@@ -255,7 +235,7 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
 <div id="now" hidden role="dialog" aria-label="Now playing"></div>
 <div id="install" class="wrap" hidden><button class="alt" type="button">Add Paata to your home screen</button><p class="hint" hidden></p></div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],f=$('#f'),status=$('#status'),go=$('#make'),editor=$('#editor'),preview=$('#preview');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],f=$('#f'),status=$('#status'),go=$('#make'),editor=$('#editor');
 
 const sharedId=new URLSearchParams(location.search).get('s');
 // Screens: the welcome page, then Create and My songs.
@@ -275,35 +255,16 @@ const openView=next=>{if(!busy)status.textContent='';show(next);scrollTo(0,0)};
 $$('[data-go]').forEach(b=>b.onclick=()=>openView(b.dataset.go));
 $('#new').onclick=()=>{openView('create');showForm();f.idea.focus()};
 $('#start').onclick=()=>{entered=true;try{localStorage.setItem('paata-start','1')}catch{}show('create')};
-const showForm=()=>{editor.hidden=true;f.hidden=false;$('#picks').hidden=false;recent()};
-$$('[data-idea]').forEach(b=>b.onclick=()=>{f.idea.value=b.dataset.idea;f.occasion.value=b.dataset.occasion;scrollTo({top:0,behavior:'smooth'})});
-// The four buttons under the box open the matching setting.
-$$('[data-opt]').forEach(b=>b.onclick=()=>{
-  const more=f.querySelector('.more'),field=f.elements[b.dataset.opt],el=field.length&&!field.tagName?field[0]:field;
-  more.open=true;const own=el.closest('details');if(own)own.open=true;
-  el.closest('.field,details').scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
-});
-// The newest three songs, on the home screen too.
-function recent(){
-  const box=$('#recent'),list=box.querySelector('ul'),songs=queue().slice(0,3);
-  box.hidden=!songs.length||!editor.hidden;list.innerHTML='';
-  for(const t of songs){
-    const li=document.createElement('li'),name=document.createElement('button');
-    name.type='button';name.className='name';name.innerHTML='<b></b><small></small>';
-    name.querySelector('b').textContent=t.song.title;name.querySelector('small').textContent=t.song.meta;name.onclick=()=>t.li.querySelector('.name').click();
-    li.append(round('play','Play '+t.song.title,()=>t.btn.click()),name);
-    if(t.song.sections)li.append(round('share','Share '+t.song.title,()=>{openView('songs');const d=t.li.querySelector('details');d.open=true;[...d.querySelectorAll('button')].find(x=>x.textContent==='Share link').click()}));
-    list.append(li);
-  }
-}
-// Inspire me: something to react to, for people who have not decided what they want.
-const IDEAS=[["folk","hype","A thumping folk beat for the cousin who dances before the music starts"],["melody","romantic","A rainy film melody about sharing one umbrella and walking slowly"],["hiphop","funny","Swaggering hip-hop about a man who finally fixed the Wi-Fi"],["lofi","heartfelt","Sleepy lo-fi for calling home after a very long week"],["rock","hype","Loud indie rock about quitting on a Friday afternoon"],["rnb","romantic","Slow R&B about rereading one message at 2 am"],["dance","funny","A dance anthem about going to the wedding only for dinner"],["acoustic","heartfelt","A quiet acoustic ballad for the hostel room you just emptied"],["synth","romantic","Neon synth-pop about the last metro home with someone new"],["punk","funny","Furious pop punk about a meeting that could have been a message"],["soul","heartfelt","Warm soul about amma packing food you said you didn't need"],["jazz","funny","Smoky jazz about the office AC remote and who controls it"],["reggae","funny","Lazy reggae about a Goa plan that is seven years old"],["country","heartfelt","A country tune about the bus ride back to your village"],["dream","romantic","Hazy dream pop about a smile you saw once on a train"],["folk","funny","A village folk complaint about salary that vanished by Saturday"],["melody","heartfelt","A tender film melody for dad, who never says he missed you"],["hiphop","hype","Hard hip-hop about studying all night and walking in fearless"],["indie","funny","Bedroom indie about a diet that lasted until lunch"],["pop","hype","Bright pop for the first salary and the friends who smelled it"],["lofi","funny","Gloomy lo-fi about your phone at 1 percent and no cab"],["dance","hype","A festival banger for the friend who just got the visa"],["acoustic","romantic","A soft acoustic song asking the person you like to get chai"],["rock","funny","Stadium rock about winning the window seat and keeping it"]];
-// Deal the ideas like a shuffled deck, so none repeats until all have been seen.
-// Each one is [style, tone, words], so a tap sets the sound as well as the story.
-let deck=[];
+const showForm=()=>{editor.hidden=true;f.hidden=false};
+// Inspire me: one line naming a sound and a moment. A tap also sets the style and mood to match.
+const IDEAS=[["folk","hype","Thumping street folk for the cousin who starts dancing first"],["melody","romantic","A rainy film melody for sharing one umbrella home"],["melody","heartfelt","A tender film melody about dad waiting up for you"],["soul","heartfelt","Warm soul about amma packing food you never asked for"],["lofi","heartfelt","Sleepy lo-fi for calling home after a long week"],["acoustic","heartfelt","A quiet acoustic ballad about emptying your hostel room"],["country","heartfelt","A dusty country song for the night bus to your village"],["hiphop","hype","Gritty hip-hop about studying all night and walking in ready"],["rock","hype","Roaring indie rock for your last day at that job"],["pop","hype","Sunny pop about the very first salary hitting your account"],["dance","hype","A festival banger for the friend whose visa just came"],["synth","romantic","Neon synth-pop for the last metro with someone new"],["dream","romantic","Hazy dream pop about a smile you saw only once"],["rnb","romantic","Slow R&B about rereading one message at 2 am"],["acoustic","romantic","Soft acoustic nerves about asking someone out for chai"],["punk","funny","Furious pop punk about a meeting that needed no meeting"],["jazz","funny","Smoky jazz about the war over the office AC remote"],["reggae","funny","Lazy reggae for a Goa plan turning seven years old"],["dance","funny","Glittery disco about attending a wedding purely for the dinner"],["lofi","funny","Gloomy lo-fi about one percent battery and no cab"],["indie","funny","Shy bedroom indie for a diet that ended at lunch"]];
+const LOCAL={"te":[["folk","hype","Full teenmaar chaos for your friend's birthday at midnight"],["melody","romantic","A Godavari evening melody about someone you still miss"],["folk","funny","Village folk about a salary that vanished by Saturday"]],"hi":[["folk","hype","A dhol-heavy baraat anthem for the groom who can't dance"],["melody","romantic","An old-style film melody about first rain and hot chai"],["hiphop","funny","Mumbai gully rap about a landlord and the deposit"]],"ta":[["folk","hype","A wild kuthu beat for the hero of the office canteen"],["melody","romantic","A gentle film melody for filter coffee with someone special"],["folk","funny","Cheeky gaana about a bike that only starts downhill"]],"en":[["country","romantic","A porch-light country ballad for driving back to an old love"],["synth","hype","Dark cinematic synthwave for riding through the city at midnight"],["pop","romantic","Fizzy hyperpop about a crush you can't text first"]]};
+// Dealt like a shuffled deck per language, so none repeats until all have been seen.
+const decks={};
 $$('[data-inspire]').forEach(b=>b.onclick=()=>{
-  if(!deck.length)deck=IDEAS.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  const [style,tone,text]=deck.pop();
+  const lang=f.elements.language.value;
+  if(!decks[lang]?.length)decks[lang]=[...IDEAS,...LOCAL[lang]].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const [style,tone,text]=decks[lang].pop();
   f.elements.style.value=style;f.elements.tone.value=tone;
   (b.closest('#f')?f.idea:$('#hello')).value=text;
 });
@@ -409,7 +370,7 @@ function label(data){
   const pick=(n,v)=>f.querySelector(`[name=${n}][value="${v}"]`).closest('label');
   return [pick('language',data.language).dataset.name,f.querySelector(`option[value="${data.style}"]`).text,pick('seconds',data.seconds).textContent.trim()].join(' · ');
 }
-const titleOf=d=>(d.idea.trim()||[d.who,d.did].filter(x=>x?.trim()).join(', ')||'My lyrics').slice(0,60);
+const titleOf=d=>(d.idea.trim()||'My lyrics').slice(0,60);
 const ownSections=text=>text.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).map((lyrics,i)=>({label:'Verse '+(i+1),lyrics,ms:10000}));
 
 async function draft(data,extra){
@@ -441,34 +402,29 @@ async function sing(data,sections,title){
 }
 async function work(job){
   if(busy||!allowed())return;
-  busy=true;go.disabled=preview.disabled=true;go.textContent='Composing…';
+  busy=true;go.disabled=true;go.textContent='Composing…';
   try{await job();status.textContent=''}catch(err){status.textContent=err.message}
-  busy=false;go.disabled=preview.disabled=false;go.textContent='Create';
+  busy=false;go.disabled=false;go.textContent='Create';
 }
 function check(data){
-  if([data.idea,data.who,data.did,data.lyrics].some(x=>x.trim()))return true;
+  if([data.idea,data.lyrics].some(x=>x.trim()))return true;
   status.textContent='Tell me what the song is about first.';if(!f.closest('[hidden]'))f.idea.focus();return false;
 }
 f.onsubmit=e=>{
   e.preventDefault();
-  const data=settings(),count=+data.count;
+  const data=settings();
   if(!check(data))return;
   work(async()=>{
-    let made=0;
-    try{
-      for(let n=1;n<=count;n++){
-        status.textContent=`Writing song ${n} of ${count}. Longer songs take a few minutes, so keep this page open.`;
-        const sections=await draft(data,{take:n});
-        status.textContent=`Singing song ${n} of ${count}…`;
-        const {li,btn}=await sing(data,sections,count>1?`${titleOf(data)} (${n})`:titleOf(data));
-        if(++made===1){openView('songs');btn.click()}
-      }
-    }catch(err){throw new Error((made?`Made ${made} of ${count}. `:'')+err.message)}
+    status.textContent='Writing your song. Longer songs take a few minutes, so keep this page open.';
+    const sections=await draft(data);
+    status.textContent='Singing it…';
+    const {btn}=await sing(data,sections,titleOf(data));
+    openView('songs');btn.click();
   });
 };
 
 function edit(data,sections,title){
-  openView('create');f.hidden=true;$('#picks').hidden=true;$('#recent').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Your lyrics</h2><p class="sub">Change anything, then have it sung.</p>';
+  openView('create');f.hidden=true;editor.hidden=false;editor.innerHTML='<h2>Your lyrics</h2><p class="sub">Change anything, then have it sung.</p>';
   const boxes=sections.map(s=>{
     const h=document.createElement('h3'),t=document.createElement('textarea');
     h.textContent=s.label;t.value=s.lyrics;t.rows=Math.max(2,s.lyrics.split('\n').length+1);t.setAttribute('aria-label',s.label);
@@ -486,37 +442,6 @@ function edit(data,sections,title){
     });
   };
 }
-// Three takes side by side: swipe, then sing the one you like.
-function takes(data,drafts){
-  openView('create');f.hidden=true;$('#picks').hidden=true;$('#recent').hidden=true;editor.hidden=false;editor.innerHTML='<h2>Pick one</h2><p class="sub">Swipe across and sing the one you like.</p><ul class="takes"></ul>';
-  const list=editor.querySelector('ul');
-  drafts.forEach((sections,i)=>{
-    const li=document.createElement('li'),body=words(sections),row=document.createElement('div'),sung=document.createElement('button'),change=document.createElement('button'),num=document.createElement('p');
-    num.className='hint';num.textContent=`${i+1} of ${drafts.length}`;row.className='row';
-    change.type=sung.type='button';change.className='alt';change.textContent='Edit';sung.className='go';sung.textContent='Sing this';
-    change.onclick=()=>edit(data,sections,titleOf(data));
-    sung.onclick=()=>work(async()=>{
-      status.textContent='Singing it. Keep this page open.';
-      const {btn}=await sing(data,sections,titleOf(data));
-      openView('songs');btn.click();
-    });
-    row.append(change,sung);li.append(num,body,row);list.append(li);
-  });
-  const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Back';back.onclick=showForm;editor.append(back);
-}
-preview.onclick=()=>{
-  const data=settings();
-  if(!check(data))return;
-  work(async()=>{
-    if(data.lyrics.trim()){edit(data,await draft(data),titleOf(data));return}
-    status.textContent='Writing three ideas. This can take a minute or two.';
-    const all=await Promise.allSettled([1,2,3].map(take=>draft(data,{take})));
-    const got=all.filter(r=>r.status==='fulfilled').map(r=>r.value);
-    if(!got.length)throw all[0].reason;
-    takes(data,got);
-  });
-};
-
 async function share(song){
   if(!song.hash)throw new Error('This older song cannot be shared. Download it instead.');
   status.textContent='Making your link…';
@@ -668,14 +593,14 @@ function addSong(song){
     button(change,'Make it funnier',()=>work(async()=>{
       const data={...song.data,tone:'funny'};
       status.textContent='Sharpening the jokes…';
-      edit(data,await draft(data,{previous:plain(song.sections),...(data.idea.trim()||data.who?.trim()||data.did?.trim()?{}:{idea:'the story in the last draft'})}),song.title);
+      edit(data,await draft(data,{previous:plain(song.sections),...(data.idea.trim()?{}:{idea:'the story in the last draft'})}),song.title);
     })).className='link';
   }
-  $('#songs').prepend(li);$('#none').hidden=true;recent();return {li,btn};
+  $('#songs').prepend(li);$('#none').hidden=true;return {li,btn};
 }
 // Songs stay on this device. Each account sees its own, plus any made before signing in existed.
 function showSongs(){
-  all.forEach(a=>a.pause());all.length=0;current=null;mini.hidden=true;shut();$('#songs').innerHTML='';$('#none').hidden=false;recent();
+  all.forEach(a=>a.pause());all.length=0;current=null;mini.hidden=true;shut();$('#songs').innerHTML='';$('#none').hidden=false;
   db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.filter(s=>!s.owner||s.owner===me?.id).forEach(addSong)});
 }
 started.then(showSongs);
