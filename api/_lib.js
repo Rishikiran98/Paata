@@ -1,6 +1,6 @@
 // Shared by the API routes. Files starting with "_" are not public endpoints.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { session } from './_auth.js';
+import { session, owner } from './_auth.js';
 
 export const LANGUAGES = { te: 'Telugu (తెలుగు script)', hi: 'Hindi (Devanagari script)', ta: 'Tamil (தமிழ் script)', en: 'English' };
 export const MIXES = { te: 'Tenglish', hi: 'Hinglish', ta: 'Tanglish' };
@@ -87,6 +87,7 @@ async function add(key, amount) {
 }
 
 export async function spend(req, kind, amount, visitorMax, siteMax) {
+  if (owner(req)) return '';
   const day = new Date().toISOString().slice(0, 10);
   const ip = String(req.headers?.['x-real-ip'] || req.headers?.['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   const who = createHash('sha256').update((process.env.ELEVENLABS_API_KEY && session(req)?.id) || ip).digest('hex').slice(0, 16);

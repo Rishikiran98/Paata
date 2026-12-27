@@ -1,11 +1,12 @@
 // GET -> packs and balance. POST {pack} -> a Stripe Checkout page for that pack.
-import { session } from './_auth.js';
+import { session, owner } from './_auth.js';
 import { paid, PACKS, balance } from './_credits.js';
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (!paid()) return res.status(200).json({ enabled: false });
   const user = session(req);
+  if (req.method === 'GET' && owner(req)) return res.status(200).json({ enabled: true, owner: true });
   try {
     if (req.method === 'GET')
       return res.status(200).json({ enabled: true, packs: PACKS, seconds: user ? await balance(user.id) : 0, freeMinutes: Number(process.env.DAILY_VISITOR_MINUTES) || 1 });

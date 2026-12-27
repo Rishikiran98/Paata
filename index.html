@@ -331,7 +331,8 @@ async function draft(data,extra){
 async function wallet(){
   const w=await fetch('/api/checkout').then(r=>r.ok?r.json():{}).catch(()=>({}));
   $('#wallet').hidden=!w.enabled||!me;
-  if(!w.enabled)return 0;
+  if(!w.enabled)return;
+  if(w.owner){$('#minutes').textContent='Free and unlimited for you.';$('#packs').innerHTML='';return}
   $('#minutes').textContent=`Free each day: ${w.freeMinutes} min. Paid minutes left: ${Math.round(w.seconds/6)/10}.`;
   const packs=$('#packs');packs.innerHTML='';
   for(const [pack,{minutes,cents}] of Object.entries(w.packs)){
@@ -339,7 +340,6 @@ async function wallet(){
     b.onclick=async()=>{try{location.assign((await (await ask('/api/checkout',{pack})).json()).url)}catch(err){status.textContent=err.message}};
     packs.append(b);
   }
-  return w.seconds;
 }
 async function sing(data,sections,title){
   const r=await ask('/api/song',{sections,language:data.language,style:data.style,voice:data.voice,seconds:data.seconds}).finally(wallet);

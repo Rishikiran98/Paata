@@ -15,7 +15,8 @@ export async function googleUser(credential) {
   if (!verify('RSA-SHA256', Buffer.from(`${head}.${body}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(signature, 'base64url'))) return null;
   const c = json(body);
   if (c.aud !== clientId() || !['accounts.google.com', 'https://accounts.google.com'].includes(c.iss) || !(c.exp * 1000 > Date.now())) return null;
-  return { id: c.sub, name: c.given_name || c.name || 'You' };
+  const email = c.email_verified === true || c.email_verified === 'true' ? String(c.email || '').toLowerCase() : '';
+  return { id: c.sub, name: c.given_name || c.name || 'You', email };
 }
 
 export function cookie(user) {
@@ -31,7 +32,13 @@ export function session(req) {
   const b = Buffer.from(signature);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   const user = json(value);
-  return user.exp > Date.now() ? { id: user.id, name: user.name } : null;
+  return user.exp > Date.now() ? { id: user.id, name: user.name, email: user.email || '' } : null;
+}
+
+// Accounts listed in OWNER_EMAILS (comma separated) make songs with no limit and no payment.
+export function owner(req) {
+  const email = process.env.OWNER_EMAILS && session(req)?.email;
+  return Boolean(email) && process.env.OWNER_EMAILS.toLowerCase().split(',').some(e => e.trim() === email);
 }
 
 export function signedIn(req, res) {

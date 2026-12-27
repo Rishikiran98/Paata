@@ -31,6 +31,9 @@ The buy buttons appear only when Google sign-in, Upstash Redis and both Stripe v
 
 Packs and prices are in `api/_credits.js`. With payments on, the free allowance defaults to 1 minute a day (`DAILY_VISITOR_MINUTES`). Refunds and disputes are handled in Stripe and do not remove minutes by themselves.
 
+## Your own account
+Set `OWNER_EMAILS` to your Google email in Vercel, redeploy, then sign out and in again. That account has no limits and never pays. ElevenLabs still charges you for what it generates.
+
 Anyone who can open the site can make songs using your ElevenLabs credits, so set a credit limit on the key.
 
 Never commit keys to this repository.
