@@ -168,7 +168,7 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
   <div class="hero">
     <div>
       <h1>A few words,<br><em>sung back to you.</em></h1>
-      <p class="lead">Type a thought and Paata turns it into an original song in Telugu, Hindi, Tamil or English.</p>
+      <p class="lead">Type a thought and Paata turns it into an original song in English.</p>
       <div class="prompt card first"><textarea id="hello" rows="2" maxlength="1000" aria-label="What is your song about?" placeholder="My friend swore he was on a diet, then ate my biryani"></textarea>
         <div class="row"><button class="alt" type="button" data-inspire>Inspire me</button><button class="go" type="button" id="begin">Create</button></div></div>
     </div>
@@ -186,7 +186,6 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
   </ol>
   <div class="feats">
     <div><h3>Your words first</h3><p>Read and edit the lyrics before anything is sung.</p></div>
-    <div><h3>Read along</h3><p>Telugu, Hindi and Tamil lines come with English letters underneath.</p></div>
     <div><h3>30 seconds to 5 minutes</h3><p>A quick joke or a full song.</p></div>
   </div>
 </div>
@@ -211,9 +210,9 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
         <textarea name="idea" rows="3" maxlength="1000" aria-label="What is the song about?" placeholder="My friend swore he was on a diet, then ate my biryani"></textarea>
         <div class="row"><button class="alt" type="button" data-inspire>Inspire me</button><button class="go" id="make">Create</button></div>
       </div>
-      <div class="langs"><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te" checked><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en"><span>English</span></label></div></div>
+      <div class="langs" hidden><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te"><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en" checked><span>English</span></label></div></div>
       <details class="more card"><summary>More options</summary>
-        <label class="check"><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
+        <label class="check" hidden><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
         <div class="field"><b><label for="style">Style</label></b><select id="style" name="style"><optgroup label="Indian and everyday"><option value="indie">Bedroom indie</option><option value="melody">Film melody</option><option value="folk">Folk beat</option><option value="lofi">Lo-fi</option><option value="pop">Pop</option></optgroup><optgroup label="Western genres"><option value="acoustic">Acoustic ballad</option><option value="rock">Indie rock</option><option value="synth">Synth-pop</option><option value="dream">Dream pop</option><option value="rnb">R&B</option><option value="soul">Soul</option><option value="hiphop">Hip-hop</option><option value="country">Country</option><option value="jazz">Jazz</option><option value="reggae">Reggae</option><option value="dance">Dance</option><option value="punk">Pop punk</option></optgroup></select></div>
         <div class="field"><b>Singer</b><div class="pills"><label><input type="radio" name="voice" value="female" checked><span>Female</span></label><label><input type="radio" name="voice" value="male"><span>Male</span></label><label><input type="radio" name="voice" value="duet"><span>Duet</span></label></div></div>
         <div class="field"><b>Mood</b><div class="pills"><label><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
