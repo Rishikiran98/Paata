@@ -1,6 +1,6 @@
 # Paata
 
-Short songs in Telugu, Hindi, Tamil or English, made with the ElevenLabs Music API.
+Songs from 30 seconds to 5 minutes in Telugu, Hindi, Tamil or English, made with the ElevenLabs Music API.
 
 ## Put it online
 1. Import this repository at https://vercel.com/new (no build settings needed).

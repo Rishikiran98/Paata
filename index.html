@@ -54,12 +54,15 @@ summary{cursor:pointer;font-size:.85rem}
 <h1>A few words,<br><em>sung back to you.</em></h1>
 <p class="note">Songs in తెలుగు, हिन्दी, தமிழ் and English.</p>
 <form id="f">
-  <textarea name="idea" rows="2" maxlength="300" aria-label="What is the song about?" placeholder="What is it about?"></textarea>
+  <textarea name="idea" rows="3" maxlength="1000" aria-label="What is the song about?" placeholder="What is it about? Names, places, little details…"></textarea>
   <div class="ideas"><button type="button">first rain in Hyderabad</button><button type="button">amma's filter coffee</button><button type="button">last bus home</button></div>
   <h2>Sing it in</h2><div class="langs"><label class="tile" data-name="Telugu"><input type="radio" name="language" value="te" checked><span><b>తెలుగు</b></span></label><label class="tile" data-name="Hindi"><input type="radio" name="language" value="hi"><span><b>हिन्दी</b></span></label><label class="tile" data-name="Tamil"><input type="radio" name="language" value="ta"><span><b>தமிழ்</b></span></label><label class="tile" data-name="English"><input type="radio" name="language" value="en"><span><b>English</b></span></label></div>
   <h2>Sound</h2><div class="styles"><label class="art"><input type="radio" name="style" value="indie" checked><span><b>Bedroom indie</b></span></label><label class="art"><input type="radio" name="style" value="melody"><span><b>Film melody</b></span></label><label class="art"><input type="radio" name="style" value="folk"><span><b>Folk beat</b></span></label><label class="art"><input type="radio" name="style" value="lofi"><span><b>Lo-fi</b></span></label><label class="art"><input type="radio" name="style" value="pop"><span><b>Pop</b></span></label></div>
   <h2>Western genres</h2><div class="styles"><label class="art"><input type="radio" name="style" value="acoustic"><span><b>Acoustic ballad</b></span></label><label class="art"><input type="radio" name="style" value="rock"><span><b>Indie rock</b></span></label><label class="art"><input type="radio" name="style" value="synth"><span><b>Synth-pop</b></span></label><label class="art"><input type="radio" name="style" value="dream"><span><b>Dream pop</b></span></label><label class="art"><input type="radio" name="style" value="rnb"><span><b>R&B</b></span></label><label class="art"><input type="radio" name="style" value="soul"><span><b>Soul</b></span></label><label class="art"><input type="radio" name="style" value="hiphop"><span><b>Hip-hop</b></span></label><label class="art"><input type="radio" name="style" value="country"><span><b>Country</b></span></label><label class="art"><input type="radio" name="style" value="jazz"><span><b>Jazz</b></span></label><label class="art"><input type="radio" name="style" value="reggae"><span><b>Reggae</b></span></label><label class="art"><input type="radio" name="style" value="dance"><span><b>Dance</b></span></label><label class="art"><input type="radio" name="style" value="punk"><span><b>Pop punk</b></span></label></div>
   <h2>Singer</h2><div class="segs"><label class="seg"><input type="radio" name="voice" value="female" checked><span>Female voice</span></label><label class="seg"><input type="radio" name="voice" value="male"><span>Male voice</span></label></div>
+  <h2>Tone</h2><div class="segs"><label class="seg"><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label class="seg"><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label class="seg"><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label class="seg"><input type="radio" name="tone" value="hype"><span>Hype</span></label></div>
+  <h2>Length</h2><div class="segs"><label class="seg"><input type="radio" name="seconds" value="30"><span>30 sec</span></label><label class="seg"><input type="radio" name="seconds" value="60" checked><span>1 min</span></label><label class="seg"><input type="radio" name="seconds" value="120"><span>2 min</span></label><label class="seg"><input type="radio" name="seconds" value="180"><span>3 min</span></label><label class="seg"><input type="radio" name="seconds" value="300"><span>5 min</span></label></div>
+  <h2>How many songs</h2><div class="segs"><label class="seg"><input type="radio" name="count" value="1" checked><span>1</span></label><label class="seg"><input type="radio" name="count" value="2"><span>2</span></label><label class="seg"><input type="radio" name="count" value="3"><span>3</span></label></div>
   <details><summary>I have my own lyrics</summary><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
   <button class="go">Make my song</button>
 </form>
@@ -77,10 +80,10 @@ function addSong(song){
   li.innerHTML='<b></b><small></small><div class="player"><button type="button">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Position"><span>0:00</span></div><div class="acts"><a download="paata-song.mp3">Download</a></div>';
   const q=x=>li.querySelector(x),url=URL.createObjectURL(song.audio),a=new Audio(url),btn=q('button'),seek=q('input');
   q('b').textContent=song.title;q('small').textContent=song.meta;q('a').href=url;all.push(a);
-  const show=()=>{btn.textContent=a.paused?'Play':'Pause';seek.value=1000*a.currentTime/a.duration||0;q('span').textContent=clock(a.currentTime)};
+  const show=()=>{btn.textContent=a.paused?'Play':'Pause';seek.value=1000*a.currentTime/a.duration||0;q('span').textContent=clock(a.currentTime)+(isFinite(a.duration)?' / '+clock(a.duration):'')};
   btn.onclick=()=>{if(a.paused){all.forEach(x=>x.pause());a.play().catch(()=>{status.textContent='Tap Play again.'})}else a.pause()};
   seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/1000*a.duration};
-  a.onplay=a.onpause=a.ontimeupdate=show;
+  a.onplay=a.onpause=a.ontimeupdate=a.onloadedmetadata=show;
   $('#songs').prepend(li);return {li,btn};
 }
 db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.forEach(addSong)});
@@ -89,15 +92,23 @@ f.onsubmit=async e=>{
   const data=Object.fromEntries(new FormData(f));
   if(!data.idea.trim()&&!data.lyrics.trim()){status.textContent='Tell me what the song is about first.';f.idea.focus();return}
   const name=n=>f.querySelector(`[name=${n}]:checked`).closest('label');
-  const meta=name('language').dataset.name+' · '+name('style').querySelector('b').textContent;
-  go.disabled=true;go.textContent='Composing…';status.textContent='This can take a minute or two. Keep this page open.';
+  const meta=[name('language').dataset.name,name('style').querySelector('b').textContent,name('seconds').textContent].join(' · ');
+  const count=+data.count,title=data.idea.trim().slice(0,60)||'My lyrics';
+  delete data.count;
+  go.disabled=true;go.textContent='Composing…';
+  let made=0;
   try{
-    const r=await fetch('/api/song',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
-    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
-    const song={id:Date.now(),title:data.idea.trim()||'My lyrics',meta,audio:await r.blob()};
-    try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}
-    const {li,btn}=addSong(song);status.textContent='';li.scrollIntoView({behavior:'smooth'});btn.click();
-  }catch(err){status.textContent=err.message}
+    for(let n=1;n<=count;n++){
+      status.textContent=`Writing song ${n} of ${count}. Longer songs take a few minutes, so keep this page open.`;
+      const r=await fetch('/api/song',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,take:n})});
+      if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
+      const song={id:Date.now(),title:count>1?`${title} (${n})`:title,meta,audio:await r.blob()};
+      try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}
+      const {li,btn}=addSong(song);made++;
+      if(made===1){li.scrollIntoView({behavior:'smooth'});btn.click()}
+    }
+    status.textContent='';
+  }catch(err){status.textContent=(made?`Made ${made} of ${count}. `:'')+err.message}
   go.disabled=false;go.textContent='Make my song';
 };
 </script>
