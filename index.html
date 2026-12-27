@@ -375,7 +375,8 @@ const ownSections=text=>text.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).m
 
 async function draft(data,extra){
   if(data.lyrics.trim()&&!extra?.previous)return ownSections(data.lyrics);
-  return (await (await ask('/api/plan',{...data,...extra})).json()).sections;
+  const got=await (await ask('/api/plan',{...data,...extra})).json();
+  data.by=got.by;return got.sections;
 }
 // Bought minutes. Nothing shows until the server has payments set up.
 async function wallet(){
@@ -396,7 +397,7 @@ async function wallet(){
 }
 async function sing(data,sections,title){
   const r=await ask('/api/song',{sections,language:data.language,style:data.style,voice:data.voice,seconds:data.seconds}).finally(wallet);
-  const song={id:Date.now(),owner:me?.id,title,meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
+  const song={id:Date.now(),owner:me?.id,title,meta:label(data)+(data.by&&!data.lyrics.trim()?' · words by '+data.by:''),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
   keep(song);
   return addSong(song);
 }

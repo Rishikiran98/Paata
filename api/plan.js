@@ -5,13 +5,6 @@ import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, re
 
 export const config = { maxDuration: 300 };
 
-// Three takes are asked for at once, so each is given its own direction.
-const ANGLES = [
-  'a loud party banger built on one shoutable hook',
-  'a comedy sketch in song, with characters talking back to each other',
-  'absurdly over-dramatic, treating this small thing like a great heartbreak or an epic battle',
-];
-
 export default async function handler(req, res) {
   if (!ready(req, res) || !signedIn(req, res)) return;
   const { idea = '', who = '', did = '', phrase = '', language, style, voice, tone = 'funny', occasion = 'none', mix = false, seconds = 60, take = 1, previous = '' } = req.body || {};
@@ -31,7 +24,6 @@ export default async function handler(req, res) {
     voice === 'duet' ? 'It is a duet: a female and a male singer answer and tease each other in alternating verses, then share the chorus.' : '',
     OCCASIONS[occasion],
     writes() ? 'Notice what is really funny or true here, and build on that.' : 'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
-    writes() && tone === 'funny' ? `This take is ${ANGLES[(Math.max(1, Number(take) | 0) - 1) % 3]}.` : '',
     length <= 30 ? 'One verse and a hook.' : length <= 60 ? 'One verse and a chorus.' : 'Several verses, a repeating chorus and a bridge.',
     line('Who it is about', who, 120),
     line('What they did', did, 400),
@@ -45,7 +37,7 @@ export default async function handler(req, res) {
     try {
       const sections = await write({ brief: prompt, language, seconds: length });
       if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
-      return res.status(200).json({ sections });
+      return res.status(200).json({ sections, by: 'Claude' });
     } catch (e) {
       console.error('write', e);
       return res.status(502).json({ error: e.message });
@@ -62,5 +54,5 @@ export default async function handler(req, res) {
     return { label, lyrics: lines.join('\n').trim(), ms: Number(c.duration_ms) || 10000 };
   });
   if (!sections.length) return res.status(502).json({ error: 'No lyrics came back. Try again.' });
-  res.status(200).json({ sections });
+  res.status(200).json({ sections, by: 'ElevenLabs' });
 }
