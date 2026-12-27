@@ -72,14 +72,6 @@ document.querySelectorAll('.ideas button').forEach(b=>b.onclick=()=>f.idea.value
 const db=new Promise(ok=>{try{const r=indexedDB.open('paata',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const all=[];
-// Opening the private link (address#passcode) once unlocks this device. There is no passcode box.
-let code='';
-function unlock(){
-  if(location.hash.length>1){code=location.hash.slice(1);try{code=decodeURIComponent(code)}catch{}try{localStorage.setItem('paata-code',code)}catch{}history.replaceState(null,'',location.pathname)}
-  else try{code=localStorage.getItem('paata-code')||code}catch{}
-}
-unlock();addEventListener('hashchange',unlock);
-const LOCKED='Open your private link once to make songs on this device.';
 function addSong(song){
   const li=document.createElement('li');li.className='lyr';
   li.innerHTML='<b></b><small></small><div class="player"><button type="button">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Position"><span>0:00</span></div><div class="acts"><a download="paata-song.mp3">Download</a></div>';
@@ -96,14 +88,11 @@ f.onsubmit=async e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(f));
   if(!data.idea.trim()&&!data.lyrics.trim()){status.textContent='Tell me what the song is about first.';f.idea.focus();return}
-  if(!code){status.textContent=LOCKED;return}
-  data.passcode=code;
   const name=n=>f.querySelector(`[name=${n}]:checked`).closest('label');
   const meta=name('language').dataset.name+' · '+name('style').querySelector('b').textContent;
   go.disabled=true;go.textContent='Composing…';status.textContent='This can take a minute or two. Keep this page open.';
   try{
     const r=await fetch('/api/song',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
-    if(r.status===401)throw new Error(LOCKED);
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
     const song={id:Date.now(),title:data.idea.trim()||'My lyrics',meta,audio:await r.blob()};
     try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}

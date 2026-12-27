@@ -1,6 +1,4 @@
 // POST /api/song -> MP3. The ElevenLabs key stays on the server.
-import { timingSafeEqual, createHash } from 'node:crypto';
-
 export const config = { maxDuration: 300 };
 
 const LANGUAGES = { te: 'Telugu (తెలుగు script)', hi: 'Hindi (Devanagari script)', ta: 'Tamil (தமிழ் script)', en: 'English' };
@@ -24,16 +22,13 @@ const STYLES = {
   punk: 'energetic pop punk, distorted guitars, fast drums, shout-along chorus',
 };
 const VOICES = { female: 'female lead vocal', male: 'male lead vocal' };
-const hash = s => createHash('sha256').update(String(s)).digest();
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
-  const { ELEVENLABS_API_KEY: key, APP_PASSCODE: pass } = process.env;
-  if (!key || !pass) return res.status(500).json({ error: 'Add ELEVENLABS_API_KEY and APP_PASSCODE in the project settings, then redeploy.' });
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return res.status(500).json({ error: 'Add ELEVENLABS_API_KEY in the project settings, then redeploy.' });
 
-  const { passcode, idea = '', lyrics = '', language, style, voice } = req.body || {};
-  // Every song costs money, so only people with the passcode can make one.
-  if (!timingSafeEqual(hash(passcode), hash(pass))) return res.status(401).json({ error: 'Wrong passcode.' });
+  const { idea = '', lyrics = '', language, style, voice } = req.body || {};
   if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice]) return res.status(400).json({ error: 'Pick a language, style and voice.' });
   if (!String(idea).trim() && !String(lyrics).trim()) return res.status(400).json({ error: 'Add some words or lyrics.' });
 
