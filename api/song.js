@@ -21,6 +21,10 @@ export function fit(sections, total) {
   return out;
 }
 
+// Three genres are drawn at random for each song, so the model cannot keep reaching for the same few.
+const GENRES = ["boom bap", "trap", "drill", "grime", "G-funk", "lo-fi hip-hop", "phonk", "jazz rap", "crunk", "cloud rap", "bubblegum pop", "hyperpop", "city pop", "synth-pop", "dream pop", "indie pop", "K-pop style pop", "power pop", "electropop", "disco", "nu-disco", "funk", "P-funk", "Motown soul", "neo-soul", "gospel", "doo-wop", "R&B slow jam", "new jack swing", "quiet storm", "pop punk", "emo", "grunge", "shoegaze", "garage rock", "surf rock", "glam rock", "arena rock", "stoner rock", "post-punk", "ska punk", "psychedelic rock", "prog rock", "thrash metal", "power metal", "nu metal", "doom metal", "metalcore", "hair metal", "folk metal", "country", "outlaw country", "bluegrass", "honky-tonk", "country trap", "Americana", "sea shanty", "Celtic punk", "indie folk", "delta blues", "Chicago blues", "swing", "big band", "bossa nova", "samba", "salsa", "bachata", "reggaeton", "cumbia", "merengue", "mariachi", "tango", "flamenco pop", "reggae", "dub", "dancehall", "ska", "calypso", "soca", "afrobeats", "amapiano", "highlife", "house", "deep house", "techno", "trance", "drum and bass", "dubstep", "UK garage", "jersey club", "eurodance", "hardstyle", "chiptune", "synthwave", "vaporwave", "trip-hop", "ambient pop", "new wave", "goth rock", "Broadway show tune", "cabaret", "barbershop quartet", "polka", "chanson", "opera pop", "a cappella", "marching band", "spoken word over jazz", "lullaby", "80s power ballad", "90s boy band", "2000s crunk and B", "anime opening theme", "spy film theme", "spaghetti western", "bhangra pop", "qawwali-inspired", "Bollywood disco", "enka-inspired", "klezmer", "yodel pop", "medieval tavern song", "video game boss theme"];
+const draw = n => [...GENRES].map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
+
 // Who is writing. Left out when the listener asks for a heartfelt or romantic song.
 const PERSONALITY = 'Write like the funniest friend in the group chat: cocky, petty, a shameless troll who talks some pure nonsense along the way. Still tell a real story: what happened, how it got worse, and a twist at the end that pays it off. Name exact things and moments, throw in spoken asides and comebacks, and make a chorus friends would shout back. Tease with affection, never about body, caste, religion or gender.';
 
@@ -102,7 +106,7 @@ export default async function handler(req, res) {
   const notes = direct ? await learnt(language) : '';
   const prompt = direct && [
     idea.trim().slice(0, 1000),
-    STYLES[style] || 'If the line above names no genre, choose the one that best fits this story, and be unpredictable about it: any genre at all. Then choose a singer and delivery that suit that genre.',
+    STYLES[style] || `If the line above names a genre, use it. If not, use whichever of these suits the story best: ${draw(3).join(', ')}. Commit to it fully. Then choose a singer and delivery that suit that genre.`,
     voice === 'auto' ? '' : VOICES[voice],
     TONES[tone],
     ['auto', 'funny', 'hype'].includes(tone) ? PERSONALITY : 'Tell a real story with exact moments, a turn in the middle and an ending that lands. Sound like one particular person, not a greeting card.',
