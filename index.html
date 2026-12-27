@@ -213,7 +213,6 @@ summary{cursor:pointer;font-size:.85rem;font-weight:600}
       <div class="langs" hidden><div class="pills"><label data-name="Telugu"><input type="radio" name="language" value="te"><span>తెలుగు</span></label><label data-name="Hindi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label><label data-name="Tamil"><input type="radio" name="language" value="ta"><span>தமிழ்</span></label><label data-name="English"><input type="radio" name="language" value="en" checked><span>English</span></label></div></div>
       <details class="more card"><summary>More options</summary>
         <label class="check" hidden><input type="checkbox" name="mix"><span>Mix in everyday English</span></label>
-        <div class="field"><b><label for="style">Style</label></b><select id="style" name="style"><option value="auto" selected>Auto</option><optgroup label="Indian and everyday"><option value="indie">Bedroom indie</option><option value="melody">Film melody</option><option value="folk">Folk beat</option><option value="lofi">Lo-fi</option><option value="pop">Pop</option></optgroup><optgroup label="Western genres"><option value="acoustic">Acoustic ballad</option><option value="rock">Indie rock</option><option value="synth">Synth-pop</option><option value="dream">Dream pop</option><option value="rnb">R&B</option><option value="soul">Soul</option><option value="hiphop">Hip-hop</option><option value="country">Country</option><option value="jazz">Jazz</option><option value="reggae">Reggae</option><option value="dance">Dance</option><option value="punk">Pop punk</option></optgroup></select></div>
         <div class="field"><b>Singer</b><div class="pills"><label><input type="radio" name="voice" value="auto" checked><span>Auto</span></label><label><input type="radio" name="voice" value="female"><span>Female</span></label><label><input type="radio" name="voice" value="male"><span>Male</span></label><label><input type="radio" name="voice" value="duet"><span>Duet</span></label></div></div>
         <div class="field"><b>Mood</b><div class="pills"><label><input type="radio" name="tone" value="auto" checked><span>Auto</span></label><label><input type="radio" name="tone" value="funny"><span>Funny</span></label><label><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label><input type="radio" name="tone" value="hype"><span>Hype</span></label></div></div>
         <div class="field"><b>Length</b><div class="pills"><label><input type="radio" name="seconds" value="30"><span>30 sec</span></label><label><input type="radio" name="seconds" value="60" checked><span>1 min</span></label><label><input type="radio" name="seconds" value="120"><span>2 min</span></label><label><input type="radio" name="seconds" value="180"><span>3 min</span></label><label><input type="radio" name="seconds" value="300"><span>5 min</span></label></div></div>
@@ -266,12 +265,12 @@ const decks={};
 $$('[data-inspire]').forEach(b=>b.onclick=()=>{
   const lang=f.elements.language.value;
   if(!decks[lang]?.length)decks[lang]=[...IDEAS,...LOCAL[lang]].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  const [style,tone,text]=decks[lang].pop();
-  f.elements.style.value=style;f.elements.tone.value=tone;
+  const [,tone,text]=decks[lang].pop();
+  f.elements.tone.value=tone;
   (b.closest('#f')?f.idea:$('#hello')).value=text;
 });
-// Typing your own line puts the sound and mood back to Auto.
-f.idea.addEventListener('input',()=>{f.elements.style.value='auto';f.elements.tone.value='auto'});
+// Typing your own line puts the mood back to Auto.
+f.idea.addEventListener('input',()=>{f.elements.tone.value='auto'});
 // What was typed on the front page is carried into the app, through sign-in if there is one.
 $('#begin').onclick=()=>{
   f.idea.value=$('#hello').value;
@@ -368,11 +367,12 @@ async function ask(path,body){
 function settings(){
   const data=Object.fromEntries(new FormData(f));
   data.mix=!!data.mix;
+  data.style='auto'; // the music model picks the genre from the story
   return data;
 }
 function label(data){
   const pick=(n,v)=>f.querySelector(`[name=${n}][value="${v}"]`).closest('label');
-  return [pick('language',data.language).dataset.name,f.querySelector(`option[value="${data.style}"]`).text,pick('seconds',data.seconds).textContent.trim()].join(' · ');
+  return [pick('language',data.language).dataset.name,pick('seconds',data.seconds).textContent.trim()].join(' · ');
 }
 const titleOf=d=>(d.idea.trim()||'My lyrics').slice(0,60);
 const ownSections=text=>text.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).map((lyrics,i)=>({label:'Verse '+(i+1),lyrics,ms:10000}));
@@ -410,7 +410,7 @@ async function compose(data){
   const r=await ask('/api/song',{idea:data.idea,language:data.language,style:data.style,voice:data.voice,tone:data.tone,seconds:data.seconds}).finally(wallet);
   const packed=r.headers.get('x-lyrics');
   const sections=packed?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(packed),c=>c.charCodeAt(0)))):undefined;
-  const song={id:Date.now(),owner:me?.id,title:titleOf(data),meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
+  const song={id:Date.now(),owner:me?.id,title:titleOf(data),meta:[decodeURIComponent(r.headers.get('x-genre')||''),label(data)].filter(Boolean).join(' · '),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
   keep(song);
   return addSong(song);
 }
@@ -597,9 +597,8 @@ function addSong(song){
     }));
     const change=document.createElement('details');change.innerHTML='<summary>Change this song</summary>';options.append(change);
     const row=document.createElement('div');row.className='again';change.append(row);
-    const style=f.elements.style.cloneNode(true);style.removeAttribute('id');style.removeAttribute('name');style.setAttribute('aria-label','New style');style.value=song.data.style;row.append(style);
     button(row,'Sing again',()=>work(async()=>{
-      const data={...song.data,style:style.value};
+      const data={...song.data};
       status.textContent='Singing it again…';
       const {btn:play}=await sing(data,song.sections,song.title);
       openView('songs');play.click();

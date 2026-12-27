@@ -29,7 +29,7 @@ export function unpack(body, type = '') {
   const boundary = /boundary="?([^";]+)"?/i.exec(type || '')?.[1];
   if (!boundary) throw new Error(`unexpected reply type ${type}`);
   const mark = Buffer.from(`--${boundary}`);
-  let audio, written = [], at = body.indexOf(mark);
+  let audio, written = [], genre = '', at = body.indexOf(mark);
   while (at !== -1) {
     const next = body.indexOf(mark, at + mark.length);
     if (next === -1) break;
@@ -39,7 +39,9 @@ export function unpack(body, type = '') {
       const head = part.subarray(0, gap).toString().toLowerCase();
       const content = part.subarray(gap + 4, part.length - 2);
       if (head.includes('application/json')) {
-        const plan = JSON.parse(content.toString()).composition_plan || {};
+        const meta = JSON.parse(content.toString());
+        const plan = meta.composition_plan || {};
+        genre = String(meta.song_metadata?.genres?.[0] || '').slice(0, 30);
         written = (plan.chunks || plan.sections || []).map(c => {
           const lines = c.lines ? [...c.lines] : String(c.text || '').split('\n');
           const tag = /^\s*\[(.*)\]\s*$/.exec(lines[0] || '');
@@ -50,7 +52,7 @@ export function unpack(body, type = '') {
     }
     at = next;
   }
-  return { audio, written };
+  return { audio, written, genre };
 }
 
 export default async function handler(req, res) {
@@ -100,7 +102,7 @@ export default async function handler(req, res) {
   const notes = direct ? await learnt(language) : '';
   const prompt = direct && [
     idea.trim().slice(0, 1000),
-    STYLES[style],
+    STYLES[style] || 'If the line above names no genre, choose the one that best fits this story, and be unpredictable about it: any genre at all. Then choose a singer and delivery that suit that genre.',
     voice === 'auto' ? '' : VOICES[voice],
     TONES[tone],
     ['auto', 'funny', 'hype'].includes(tone) ? PERSONALITY : 'Tell a real story with exact moments, a turn in the middle and an ending that lands. Sound like one particular person, not a greeting card.',
@@ -110,7 +112,7 @@ export default async function handler(req, res) {
 
   // Five minutes at 128 kbps is over Vercel's 4.5 MB reply limit, so it is sent at 96.
   const format = `output_format=mp3_44100_${length > 180 ? 96 : 128}`;
-  let audio, written = [];
+  let audio, written = [], genre = '';
   try {
     const r = direct
       ? await eleven(`music/detailed?${format}`, { prompt, music_length_ms: length * 1000, model_id: 'music_v2_5' })
@@ -120,7 +122,7 @@ export default async function handler(req, res) {
       return refused(res, r);
     }
     const body = Buffer.from(await r.arrayBuffer());
-    if (direct) ({ audio, written } = unpack(body, r.headers.get('content-type')));
+    if (direct) ({ audio, written, genre } = unpack(body, r.headers.get('content-type')));
     else audio = body;
     if (!audio?.length) throw new Error('no audio in the reply');
   } catch (e) {
@@ -128,6 +130,7 @@ export default async function handler(req, res) {
     await refund();
     return res.status(502).json({ error: 'The song did not finish. Try again.' });
   }
+  if (genre) res.setHeader('x-genre', encodeURIComponent(genre));
   if (written.length) {
     const packed = Buffer.from(JSON.stringify(written)).toString('base64');
     if (packed.length < 12000) res.setHeader('x-lyrics', packed);
