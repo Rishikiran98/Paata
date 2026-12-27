@@ -45,8 +45,6 @@ summary{cursor:pointer;font-size:.85rem}
 .lyr .player button{border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);width:84px;padding:9px 0;font:500 .7rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;flex:none}
 .player input{flex:1;min-width:0;accent-color:var(--accent)}
 .player span{font-size:.75rem;color:var(--mute);font-variant-numeric:tabular-nums}
-input[type=password]{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:8px 0;border-radius:0}
-input[type=password]:focus{outline:0;border-bottom-color:var(--ink)}
 .lyr .acts a{display:inline-block;border:1px solid var(--ink);border-radius:99px;color:var(--ink);padding:8px 24px;text-decoration:none}
 </style>
 </head>
@@ -63,7 +61,6 @@ input[type=password]:focus{outline:0;border-bottom-color:var(--ink)}
   <h2>Western genres</h2><div class="styles"><label class="art"><input type="radio" name="style" value="acoustic"><span><b>Acoustic ballad</b></span></label><label class="art"><input type="radio" name="style" value="rock"><span><b>Indie rock</b></span></label><label class="art"><input type="radio" name="style" value="synth"><span><b>Synth-pop</b></span></label><label class="art"><input type="radio" name="style" value="dream"><span><b>Dream pop</b></span></label><label class="art"><input type="radio" name="style" value="rnb"><span><b>R&B</b></span></label><label class="art"><input type="radio" name="style" value="soul"><span><b>Soul</b></span></label><label class="art"><input type="radio" name="style" value="hiphop"><span><b>Hip-hop</b></span></label><label class="art"><input type="radio" name="style" value="country"><span><b>Country</b></span></label><label class="art"><input type="radio" name="style" value="jazz"><span><b>Jazz</b></span></label><label class="art"><input type="radio" name="style" value="reggae"><span><b>Reggae</b></span></label><label class="art"><input type="radio" name="style" value="dance"><span><b>Dance</b></span></label><label class="art"><input type="radio" name="style" value="punk"><span><b>Pop punk</b></span></label></div>
   <h2>Singer</h2><div class="segs"><label class="seg"><input type="radio" name="voice" value="female" checked><span>Female voice</span></label><label class="seg"><input type="radio" name="voice" value="male"><span>Male voice</span></label></div>
   <details><summary>I have my own lyrics</summary><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
-  <h2>Passcode</h2><input name="passcode" type="password" aria-label="Passcode" autocomplete="current-password">
   <button class="go">Make my song</button>
 </form>
 <p id="status" role="status"></p>
@@ -75,6 +72,14 @@ document.querySelectorAll('.ideas button').forEach(b=>b.onclick=()=>f.idea.value
 const db=new Promise(ok=>{try{const r=indexedDB.open('paata',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const all=[];
+// Opening the private link (address#passcode) once unlocks this device. There is no passcode box.
+let code='';
+function unlock(){
+  if(location.hash.length>1){code=location.hash.slice(1);try{code=decodeURIComponent(code)}catch{}try{localStorage.setItem('paata-code',code)}catch{}history.replaceState(null,'',location.pathname)}
+  else try{code=localStorage.getItem('paata-code')||code}catch{}
+}
+unlock();addEventListener('hashchange',unlock);
+const LOCKED='Open your private link once to make songs on this device.';
 function addSong(song){
   const li=document.createElement('li');li.className='lyr';
   li.innerHTML='<b></b><small></small><div class="player"><button type="button">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Position"><span>0:00</span></div><div class="acts"><a download="paata-song.mp3">Download</a></div>';
@@ -91,12 +96,14 @@ f.onsubmit=async e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(f));
   if(!data.idea.trim()&&!data.lyrics.trim()){status.textContent='Tell me what the song is about first.';f.idea.focus();return}
-  if(!data.passcode){status.textContent='Enter your passcode.';f.passcode.focus();return}
+  if(!code){status.textContent=LOCKED;return}
+  data.passcode=code;
   const name=n=>f.querySelector(`[name=${n}]:checked`).closest('label');
   const meta=name('language').dataset.name+' · '+name('style').querySelector('b').textContent;
   go.disabled=true;go.textContent='Composing…';status.textContent='This can take a minute or two. Keep this page open.';
   try{
     const r=await fetch('/api/song',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+    if(r.status===401)throw new Error(LOCKED);
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
     const song={id:Date.now(),title:data.idea.trim()||'My lyrics',meta,audio:await r.blob()};
     try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}
