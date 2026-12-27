@@ -1,9 +1,11 @@
 // Paid song time, kept in seconds in Upstash Redis. Payments switch on only when everything
 // they need is set, because a balance held in server memory would be lost.
+import { clientId } from './_auth.js';
+
 const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 
-export const paid = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET && process.env.GOOGLE_CLIENT_ID && url() && token());
+export const paid = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET && clientId() && url() && token());
 
 // Each account gets this once, the first time it is seen with payments on. Then it buys more.
 export const freeMinutes = () => {

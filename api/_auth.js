@@ -1,7 +1,12 @@
 // Google sign-in. Sign-in is required only once GOOGLE_CLIENT_ID is set.
 import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 
-export const clientId = () => process.env.GOOGLE_CLIENT_ID || '';
+// Only a real client ID is ever used or sent to the browser. A client secret pasted into this setting
+// by mistake would otherwise be published by /api/auth.
+export const clientId = () => {
+  const id = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  return id.endsWith('.apps.googleusercontent.com') ? id : '';
+};
 const mac = text => createHmac('sha256', process.env.SESSION_SECRET || process.env.ELEVENLABS_API_KEY).update('session:' + text).digest('base64url');
 const json = part => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
