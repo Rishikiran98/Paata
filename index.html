@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ee">
+<title>Paata: songs in your language</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f7f4ee;--paper:#fffdf9;--ink:#211e1a;--mute:#7d766b;--line:#ddd6c9;--accent:#8a5a44;--serif:"Cormorant Garamond",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--paper:#1c1a17;--ink:#eee9df;--mute:#9b9488;--line:#34302a;--accent:#d3a58b}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:36px 26px 48px}
+header{font:600 .8rem Inter,system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;text-align:center}
+h1{font:400 clamp(2.1rem,9vw,2.8rem)/1.12 var(--serif);text-align:center;margin:40px 0 10px}
+h1 em{color:var(--accent)}
+.note{text-align:center;color:var(--mute);font-size:.8rem;margin-bottom:34px}
+h2{font:500 .68rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:30px 0 10px}
+textarea{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:400 1.4rem/1.4 var(--serif);padding:6px 0;resize:none;border-radius:0}
+textarea:focus{outline:0;border-bottom-color:var(--ink)}
+input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+label{position:relative;cursor:pointer}
+input:focus-visible+span,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ideas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.ideas button{background:none;border:0;padding:2px 0;color:var(--mute);font:italic 1rem var(--serif);cursor:pointer}
+.ideas button:hover{color:var(--ink)}
+.langs,.styles,.segs{display:flex;flex-wrap:wrap;gap:8px}
+.tile span,.art span,.seg span{display:block;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--mute);transition:.15s}
+input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tile b,.art b{font-weight:400}
+details{margin-top:30px;color:var(--mute)}
+summary{cursor:pointer;font-size:.85rem}
+.go{display:block;width:100%;margin-top:40px;border:0;border-radius:999px;padding:16px;background:var(--ink);color:var(--bg);font:500 .78rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.go:disabled{opacity:.55;cursor:wait}
+#status{text-align:center;color:var(--accent);font:italic 1.05rem var(--serif);margin-top:16px;min-height:1.6em}
+#songs{list-style:none;padding:0;display:grid;gap:16px;margin-top:12px}
+.lyr{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:30px 22px;text-align:center}
+.lyr b{display:block;font:500 1.7rem var(--serif)}
+.lyr small{display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.lyr .acts{margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.player{display:flex;align-items:center;gap:14px;margin-top:20px}
+.lyr .player button{border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);width:84px;padding:9px 0;font:500 .7rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;flex:none}
+.player input{flex:1;min-width:0;accent-color:var(--accent)}
+.player span{font-size:.75rem;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=password]{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:8px 0;border-radius:0}
+input[type=password]:focus{outline:0;border-bottom-color:var(--ink)}
+.lyr .acts a{display:inline-block;border:1px solid var(--ink);border-radius:99px;color:var(--ink);padding:8px 24px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>Paata</header>
+<h1>A few words,<br><em>sung back to you.</em></h1>
+<p class="note">Songs in తెలుగు, हिन्दी, தமிழ் and English.</p>
+<form id="f">
+  <textarea name="idea" rows="2" maxlength="300" aria-label="What is the song about?" placeholder="What is it about?"></textarea>
+  <div class="ideas"><button type="button">first rain in Hyderabad</button><button type="button">amma's filter coffee</button><button type="button">last bus home</button></div>
+  <h2>Sing it in</h2><div class="langs"><label class="tile" data-name="Telugu"><input type="radio" name="language" value="te" checked><span><b>తెలుగు</b></span></label><label class="tile" data-name="Hindi"><input type="radio" name="language" value="hi"><span><b>हिन्दी</b></span></label><label class="tile" data-name="Tamil"><input type="radio" name="language" value="ta"><span><b>தமிழ்</b></span></label><label class="tile" data-name="English"><input type="radio" name="language" value="en"><span><b>English</b></span></label></div>
+  <h2>Sound</h2><div class="styles"><label class="art"><input type="radio" name="style" value="indie" checked><span><b>Bedroom indie</b></span></label><label class="art"><input type="radio" name="style" value="melody"><span><b>Film melody</b></span></label><label class="art"><input type="radio" name="style" value="folk"><span><b>Folk beat</b></span></label><label class="art"><input type="radio" name="style" value="lofi"><span><b>Lo-fi</b></span></label><label class="art"><input type="radio" name="style" value="pop"><span><b>Pop</b></span></label></div>
+  <h2>Western genres</h2><div class="styles"><label class="art"><input type="radio" name="style" value="acoustic"><span><b>Acoustic ballad</b></span></label><label class="art"><input type="radio" name="style" value="rock"><span><b>Indie rock</b></span></label><label class="art"><input type="radio" name="style" value="synth"><span><b>Synth-pop</b></span></label><label class="art"><input type="radio" name="style" value="dream"><span><b>Dream pop</b></span></label><label class="art"><input type="radio" name="style" value="rnb"><span><b>R&B</b></span></label><label class="art"><input type="radio" name="style" value="soul"><span><b>Soul</b></span></label><label class="art"><input type="radio" name="style" value="hiphop"><span><b>Hip-hop</b></span></label><label class="art"><input type="radio" name="style" value="country"><span><b>Country</b></span></label><label class="art"><input type="radio" name="style" value="jazz"><span><b>Jazz</b></span></label><label class="art"><input type="radio" name="style" value="reggae"><span><b>Reggae</b></span></label><label class="art"><input type="radio" name="style" value="dance"><span><b>Dance</b></span></label><label class="art"><input type="radio" name="style" value="punk"><span><b>Pop punk</b></span></label></div>
+  <h2>Singer</h2><div class="segs"><label class="seg"><input type="radio" name="voice" value="female" checked><span>Female voice</span></label><label class="seg"><input type="radio" name="voice" value="male"><span>Male voice</span></label></div>
+  <details><summary>I have my own lyrics</summary><textarea name="lyrics" rows="5" maxlength="2000" aria-label="Your lyrics"></textarea></details>
+  <h2>Passcode</h2><input name="passcode" type="password" aria-label="Passcode" autocomplete="current-password">
+  <button class="go">Make my song</button>
+</form>
+<p id="status" role="status"></p>
+<ul id="songs"></ul>
+</main>
+<script>
+const $=s=>document.querySelector(s),f=$('#f'),status=$('#status'),go=$('.go');
+document.querySelectorAll('.ideas button').forEach(b=>b.onclick=()=>f.idea.value=b.textContent);
+const db=new Promise(ok=>{try{const r=indexedDB.open('paata',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const all=[];
+function addSong(song){
+  const li=document.createElement('li');li.className='lyr';
+  li.innerHTML='<b></b><small></small><div class="player"><button type="button">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Position"><span>0:00</span></div><div class="acts"><a download="paata-song.mp3">Download</a></div>';
+  const q=x=>li.querySelector(x),url=URL.createObjectURL(song.audio),a=new Audio(url),btn=q('button'),seek=q('input');
+  q('b').textContent=song.title;q('small').textContent=song.meta;q('a').href=url;all.push(a);
+  const show=()=>{btn.textContent=a.paused?'Play':'Pause';seek.value=1000*a.currentTime/a.duration||0;q('span').textContent=clock(a.currentTime)};
+  btn.onclick=()=>{if(a.paused){all.forEach(x=>x.pause());a.play().catch(()=>{status.textContent='Tap Play again.'})}else a.pause()};
+  seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/1000*a.duration};
+  a.onplay=a.onpause=a.ontimeupdate=show;
+  $('#songs').prepend(li);return {li,btn};
+}
+db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.forEach(addSong)});
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(f));
+  if(!data.idea.trim()&&!data.lyrics.trim()){status.textContent='Tell me what the song is about first.';f.idea.focus();return}
+  if(!data.passcode){status.textContent='Enter your passcode.';f.passcode.focus();return}
+  const name=n=>f.querySelector(`[name=${n}]:checked`).closest('label');
+  const meta=name('language').dataset.name+' · '+name('style').querySelector('b').textContent;
+  go.disabled=true;go.textContent='Composing…';status.textContent='This can take a minute or two. Keep this page open.';
+  try{
+    const r=await fetch('/api/song',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
+    const song={id:Date.now(),title:data.idea.trim()||'My lyrics',meta,audio:await r.blob()};
+    try{(await db)?.transaction('songs','readwrite').objectStore('songs').put(song)}catch{}
+    const {li,btn}=addSong(song);status.textContent='';li.scrollIntoView({behavior:'smooth'});btn.click();
+  }catch(err){status.textContent=err.message}
+  go.disabled=false;go.textContent='Make my song';
+};
+</script>
+</body>
+</html>
