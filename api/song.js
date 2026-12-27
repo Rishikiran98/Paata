@@ -21,6 +21,9 @@ export function fit(sections, total) {
   return out;
 }
 
+// Who is writing. Left out when the listener asks for a heartfelt or romantic song.
+const PERSONALITY = 'Write like the funniest friend in the group chat: cocky, petty, a shameless troll who talks some pure nonsense along the way. Still tell a real story: what happened, how it got worse, and a twist at the end that pays it off. Name exact things and moments, throw in spoken asides and comebacks, and make a chorus friends would shout back. Tease with affection, never about body, caste, religion or gender.';
+
 // The detailed reply is multipart: one part of JSON about the song, one part of audio.
 export function unpack(body, type = '') {
   const boundary = /boundary="?([^";]+)"?/i.exec(type || '')?.[1];
@@ -100,6 +103,7 @@ export default async function handler(req, res) {
     STYLES[style],
     voice === 'auto' ? '' : VOICES[voice],
     TONES[tone],
+    ['auto', 'funny', 'hype'].includes(tone) ? PERSONALITY : 'Tell a real story with exact moments, a turn in the middle and an ending that lands. Sound like one particular person, not a greeting card.',
     `Sung in ${LANGUAGES[language].split(' (')[0]}.`,
     notes && `Lyric writing notes: ${notes}`,
   ].filter(Boolean).join('\n').slice(0, 4100);
