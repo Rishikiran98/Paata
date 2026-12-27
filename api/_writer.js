@@ -68,8 +68,12 @@ export async function write({ brief, language, seconds }) {
     }),
   });
   if (!r.ok) {
-    console.error('Claude', r.status, await r.text());
-    throw new Error(`The lyric writer refused (${r.status}). Try again.`);
+    const detail = await r.text();
+    console.error('Claude', r.status, detail);
+    // Say why, as with ElevenLabs: most refusals are an account or key setting the site's owner can fix.
+    let why = '';
+    try { why = String(JSON.parse(detail).error?.message || '').slice(0, 200); } catch {}
+    throw new Error(`The lyric writer refused (${r.status}). ${why || 'Try again.'}`);
   }
   const reply = await r.json();
   const text = reply.content?.find(b => b.type === 'text')?.text;
