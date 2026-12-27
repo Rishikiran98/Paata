@@ -93,6 +93,12 @@ summary{cursor:pointer;font-size:.85rem}
 #editor h3{margin-top:18px;font-size:1.05rem}
 #editor textarea{font:400 1.1rem/1.6 var(--serif)}
 #install{text-align:center;margin-top:28px}
+/* Phones: the sign-in card sits right under the headline. */
+@media (max-width:759px){
+  .hero{gap:20px;padding-top:8px}
+  .hero>div:first-child{display:contents}
+  .hero p.lead{order:1;margin-top:0}
+}
 /* Laptop and tablet landscape: use the width. */
 @media (min-width:900px){
   #app{max-width:808px}
@@ -116,10 +122,10 @@ summary{cursor:pointer;font-size:.85rem}
       <p class="lead">Paata turns your stories into original songs in Telugu, Hindi, Tamil or English. Tell it who, what happened and how it felt. It writes the lyrics and sings them.</p>
     </div>
     <div class="card join">
-      <h3>Make your first song</h3>
+      <h3>Sign up or sign in</h3>
       <div id="gbtn"></div>
       <button class="go block" type="button" id="start" hidden>Start making songs</button>
-      <p id="joinNote">Sign up and sign in are the same button.</p>
+      <p id="joinNote">One button does both.</p>
     </div>
   </div>
   <ol class="how">
@@ -287,8 +293,11 @@ const started=fetch('/api/auth').then(r=>r.ok?r.json():{}).catch(()=>({})).then(
     try{me=(await (await ask('/api/auth',{credential})).json()).user;account();showSongs();show('create');step(1)}
     catch(err){$('#joinNote').textContent=err.message}
   }});account()};
-  s.onerror=()=>{$('#joinNote').textContent='Google sign-in did not load. Check your connection and refresh.'};
+  const blocked=()=>{$('#joinNote').textContent="Google's button did not load. Open this page in Chrome or Safari, not inside another app, turn off any ad blocker, then refresh."};
+  s.onerror=blocked;
   document.head.append(s);
+  // Some blockers fail silently, so also check that a button actually appeared.
+  setTimeout(()=>{if(!me&&$('#gbtn').offsetHeight<10)blocked()},6000);
 });
 function allowed(){
   if(!needsSignIn||me)return true;
