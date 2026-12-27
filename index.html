@@ -297,11 +297,12 @@ function recent(){
   }
 }
 // Inspire me: something to react to, for people who have not decided what they want.
-const IDEAS=['My friend swore he was on a diet, then ate my biryani at 2 am','Monday morning and the alarm has won again','Amma calls just to ask if I have eaten','The auto driver who never has change','My roommate borrows one thing and it is always my charger','First rain in Hyderabad and nobody wants to go to work','The last samosa in the office','A group trip to Goa that is still only a plan','My phone at 1 percent and the cab has not come','Salary came on Friday and left on Saturday','A crush who replies only with a thumbs up','Dad meets the new phone'];
-let last=-1;
+const IDEAS=["A breakup song from my gym membership, which I visited twice", "My mother has called nine times to say lunch is getting cold", "A film-hero entry song for the man who finally fixed our Wi-Fi", "My roommate says he is five minutes away and I can hear his shower", "A sad farewell to the last piece of mango pickle from home", "The auto driver and I fight over ten rupees like it is a war", "A love song to the office AC remote that only my manager may touch", "Dad forwards good morning flowers to the family group at 4:50 am", "My diet lasted from Monday breakfast to Monday lunch", "A victory anthem for getting a window seat and keeping it", "The relative who asks my salary before saying hello", "I said one episode and now the birds are singing", "A wedding dance number about going only for the dinner", "My phone is at 1 percent and my whole life is on it", "A lullaby for my code that works and I do not know why", "Salary arrived Friday, saw my EMIs, and left without saying bye", "The Goa plan turns seven years old today, so we sing happy birthday", "A courtroom song: who finished the ice cream and lied about it", "An apology to my plant, who believed in me", "First rain, hot chai, and a meeting that could have been cancelled", "My crush replied 'hmm' and I have planned our whole future", "A patriotic march for people who reply-all by mistake", "Amma's review of my cooking, delivered gently, then not gently", "The neighbour learning the flute at midnight, one same note"];
+// Deal the ideas like a shuffled deck, so none repeats until all have been seen.
+let deck=[];
 $$('[data-inspire]').forEach(b=>b.onclick=()=>{
-  let i;do{i=Math.floor(Math.random()*IDEAS.length)}while(i===last);
-  last=i;(b.closest('#f')?f.idea:$('#hello')).value=IDEAS[i];
+  if(!deck.length)deck=IDEAS.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  (b.closest('#f')?f.idea:$('#hello')).value=deck.pop();
 });
 // What was typed on the front page is carried into the app, through sign-in if there is one.
 $('#begin').onclick=()=>{
