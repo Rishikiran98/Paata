@@ -1,4 +1,5 @@
 // POST /api/song -> MP3 sung from lyric sections. This is the call that costs credits.
+import { signedIn } from './_auth.js';
 import { LANGUAGES, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend, idOf, sign } from './_lib.js';
 
 export const config = { maxDuration: 300 };
@@ -19,7 +20,7 @@ export function fit(sections, total) {
 }
 
 export default async function handler(req, res) {
-  if (!ready(req, res)) return;
+  if (!ready(req, res) || !signedIn(req, res)) return;
   const { sections, language, style, voice, seconds } = req.body || {};
   const length = Number(seconds);
   if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice] || !LENGTHS.includes(length))
@@ -31,12 +32,15 @@ export default async function handler(req, res) {
   const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || 600, minutes('DAILY_SITE_MINUTES') || 3600);
   if (over) return res.status(429).json({ error: over });
 
-  const styles = [...STYLES[style].split(', '), VOICES[voice], `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];
+  const styles = [...STYLES[style].split(', '), `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];
+  // In a duet the verses alternate between the two singers and choruses are shared.
+  let verse = 0;
+  const singer = label => (voice !== 'duet' ? VOICES[voice] : /chorus|hook|bridge/i.test(label) ? 'male and female duet singing together in harmony' : verse++ % 2 ? 'male lead vocal' : 'female lead vocal');
   const chunks = fit(sections.map(s => ({ label: String(s?.label || 'Verse').replace(/[[\]\n]/g, '').slice(0, 40), lyrics: String(s?.lyrics || ''), ms: s?.ms })), length * 1000)
     .map(s => ({
       text: [`[${s.label}]`, ...s.lyrics.split('\n').map(l => l.trim().slice(0, 200)).filter(Boolean).slice(0, 29)].join('\n'),
       duration_ms: s.ms,
-      positive_styles: styles,
+      positive_styles: [...styles, singer(s.label)],
       negative_styles: [],
       context_adherence: 'high',
     }));

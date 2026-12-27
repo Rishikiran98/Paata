@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ee">
 <title>Paata: songs in your language</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paata">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f7f4ee;--paper:#fffdf9;--ink:#211e1a;--mute:#7d766b;--line:#ddd6c9;--accent:#8a5a44;--serif:"Cormorant Garamond",Georgia,serif}
@@ -61,11 +66,15 @@ input[type=text]:focus{outline:0;border-bottom-color:var(--ink)}
 .words small{margin:14px 0 6px}
 #editor textarea{font-size:1.15rem}
 #shared{margin-bottom:30px}
+#account{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px;color:var(--mute);font-size:.8rem}
+#account button{background:none;border:0;color:var(--mute);font:inherit;text-decoration:underline;cursor:pointer}
+#install{text-align:center;margin-top:30px}
 </style>
 </head>
 <body>
 <main>
 <header>Paata</header>
+<div id="account"></div>
 <h1>A few words,<br><em>sung back to you.</em></h1>
 <p class="note">Songs in తెలుగు, हिन्दी, தமிழ் and English.</p>
 <section id="shared" hidden></section>
@@ -82,7 +91,7 @@ input[type=text]:focus{outline:0;border-bottom-color:var(--ink)}
   <label class="check"><input type="checkbox" name="mix"><span>Mix in English (Tenglish, Hinglish, Tanglish)</span></label>
   <h2>Sound</h2><div class="styles"><label class="art"><input type="radio" name="style" value="indie" checked><span><b>Bedroom indie</b></span></label><label class="art"><input type="radio" name="style" value="melody"><span><b>Film melody</b></span></label><label class="art"><input type="radio" name="style" value="folk"><span><b>Folk beat</b></span></label><label class="art"><input type="radio" name="style" value="lofi"><span><b>Lo-fi</b></span></label><label class="art"><input type="radio" name="style" value="pop"><span><b>Pop</b></span></label></div>
   <h2>Western genres</h2><div class="styles"><label class="art"><input type="radio" name="style" value="acoustic"><span><b>Acoustic ballad</b></span></label><label class="art"><input type="radio" name="style" value="rock"><span><b>Indie rock</b></span></label><label class="art"><input type="radio" name="style" value="synth"><span><b>Synth-pop</b></span></label><label class="art"><input type="radio" name="style" value="dream"><span><b>Dream pop</b></span></label><label class="art"><input type="radio" name="style" value="rnb"><span><b>R&B</b></span></label><label class="art"><input type="radio" name="style" value="soul"><span><b>Soul</b></span></label><label class="art"><input type="radio" name="style" value="hiphop"><span><b>Hip-hop</b></span></label><label class="art"><input type="radio" name="style" value="country"><span><b>Country</b></span></label><label class="art"><input type="radio" name="style" value="jazz"><span><b>Jazz</b></span></label><label class="art"><input type="radio" name="style" value="reggae"><span><b>Reggae</b></span></label><label class="art"><input type="radio" name="style" value="dance"><span><b>Dance</b></span></label><label class="art"><input type="radio" name="style" value="punk"><span><b>Pop punk</b></span></label></div>
-  <h2>Singer</h2><div class="segs"><label class="seg"><input type="radio" name="voice" value="female" checked><span>Female voice</span></label><label class="seg"><input type="radio" name="voice" value="male"><span>Male voice</span></label></div>
+  <h2>Singer</h2><div class="segs"><label class="seg"><input type="radio" name="voice" value="female" checked><span>Female voice</span></label><label class="seg"><input type="radio" name="voice" value="male"><span>Male voice</span></label><label class="seg"><input type="radio" name="voice" value="duet"><span>Duet</span></label></div>
   <h2>Tone</h2><div class="segs"><label class="seg"><input type="radio" name="tone" value="funny" checked><span>Funny</span></label><label class="seg"><input type="radio" name="tone" value="heartfelt"><span>Heartfelt</span></label><label class="seg"><input type="radio" name="tone" value="romantic"><span>Romantic</span></label><label class="seg"><input type="radio" name="tone" value="hype"><span>Hype</span></label></div>
   <h2>Length</h2><div class="segs"><label class="seg"><input type="radio" name="seconds" value="30"><span>30 sec</span></label><label class="seg"><input type="radio" name="seconds" value="60" checked><span>1 min</span></label><label class="seg"><input type="radio" name="seconds" value="120"><span>2 min</span></label><label class="seg"><input type="radio" name="seconds" value="180"><span>3 min</span></label><label class="seg"><input type="radio" name="seconds" value="300"><span>5 min</span></label></div>
   <h2>How many songs</h2><div class="segs"><label class="seg"><input type="radio" name="count" value="1" checked><span>1</span></label><label class="seg"><input type="radio" name="count" value="2"><span>2</span></label><label class="seg"><input type="radio" name="count" value="3"><span>3</span></label></div>
@@ -93,6 +102,7 @@ input[type=text]:focus{outline:0;border-bottom-color:var(--ink)}
 <section id="editor" hidden></section>
 <p id="status" role="status"></p>
 <ul id="songs"></ul>
+<div id="install" hidden><button class="alt" type="button">Add Paata to your home screen</button><p class="hint" hidden></p></div>
 </main>
 <script>
 const $=s=>document.querySelector(s),f=$('#f'),status=$('#status'),go=$('.go'),editor=$('#editor'),preview=$('#preview');
@@ -146,6 +156,33 @@ function words(sections){
 }
 const plain=sections=>sections.map(s=>`[${s.label}]\n${s.lyrics}`).join('\n\n');
 
+// Google sign-in. When it is not set up, me stays null and anyone can make songs.
+let me=null,needsSignIn=false;
+function account(){
+  const box=$('#account');box.innerHTML='';
+  if(me){
+    const out=document.createElement('button');out.type='button';out.textContent='Sign out';
+    out.onclick=async()=>{await fetch('/api/auth',{method:'DELETE'});window.google?.accounts.id.disableAutoSelect();me=null;account();showSongs()};
+    box.append(`Signed in as ${me.name}`,out);
+  }else if(needsSignIn&&window.google){
+    const spot=document.createElement('div');box.append('Sign up or sign in to make songs',spot);
+    google.accounts.id.renderButton(spot,{theme:'outline',shape:'pill',text:'continue_with'});
+  }
+}
+const started=fetch('/api/auth').then(r=>r.ok?r.json():{}).then(({clientId,user})=>{
+  if(!clientId)return;
+  needsSignIn=true;me=user;account();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=()=>{google.accounts.id.initialize({client_id:clientId,callback:async({credential})=>{
+    try{me=(await (await ask('/api/auth',{credential})).json()).user;status.textContent='';account();showSongs()}
+    catch(err){status.textContent=err.message}
+  }});account()};
+  document.head.append(s);
+}).catch(()=>{});
+function allowed(){
+  if(!needsSignIn||me)return true;
+  status.textContent='Sign in with Google at the top to make songs.';$('#account').scrollIntoView({behavior:'smooth'});return false;
+}
 async function ask(path,body){
   const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Something went wrong. Try again.');
@@ -169,12 +206,12 @@ async function draft(data,extra){
 }
 async function sing(data,sections,title){
   const r=await ask('/api/song',{sections,language:data.language,style:data.style,voice:data.voice,seconds:data.seconds});
-  const song={id:Date.now(),title,meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
+  const song={id:Date.now(),owner:me?.id,title,meta:label(data),audio:await r.blob(),sections,data,hash:r.headers.get('x-song-id'),sig:r.headers.get('x-song-sig')};
   keep(song);
   return addSong(song);
 }
 async function work(job){
-  if(busy)return;
+  if(busy||!allowed())return;
   busy=true;go.disabled=preview.disabled=true;go.textContent='Composing…';
   try{await job();status.textContent=''}catch(err){status.textContent=err.message}
   busy=false;go.disabled=preview.disabled=false;go.textContent='Make my song';
@@ -317,7 +354,25 @@ function addSong(song){
   }
   $('#songs').prepend(li);return {li,btn};
 }
-db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.forEach(addSong)});
+// Songs stay on this device. Each account sees its own, plus any made before signing in existed.
+function showSongs(){
+  all.forEach(a=>a.pause());all.length=0;$('#songs').innerHTML='';
+  db.then(d=>{if(!d)return;const r=d.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>r.result.filter(s=>!s.owner||s.owner===me?.id).forEach(addSong)});
+}
+started.then(showSongs);
+
+// Home screen app
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let prompt_=null;
+const iphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(!installed&&iphone)$('#install').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;if(!installed)$('#install').hidden=false});
+addEventListener('appinstalled',()=>$('#install').hidden=true);
+$('#install button').onclick=async()=>{
+  if(prompt_){prompt_.prompt();prompt_=null;return}
+  const p=$('#install .hint');p.hidden=false;p.textContent='In Safari, tap the Share button, then Add to Home Screen.';
+};
 
 // A shared link: /?s=<id>
 const sharedId=new URLSearchParams(location.search).get('s');

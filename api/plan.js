@@ -1,10 +1,11 @@
 // POST /api/plan -> lyrics, section by section. Planning costs no ElevenLabs credits.
+import { signedIn } from './_auth.js';
 import { LANGUAGES, MIXES, TONES, OCCASIONS, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend } from './_lib.js';
 
 export const config = { maxDuration: 60 };
 
 export default async function handler(req, res) {
-  if (!ready(req, res)) return;
+  if (!ready(req, res) || !signedIn(req, res)) return;
   const { idea = '', who = '', did = '', phrase = '', language, style, voice, tone = 'funny', occasion = 'none', mix = false, seconds = 60, take = 1, previous = '' } = req.body || {};
   const length = Number(seconds);
   if (!LANGUAGES[language] || !STYLES[style] || !VOICES[voice] || !TONES[tone] || !(occasion in OCCASIONS) || !LENGTHS.includes(length))
@@ -19,6 +20,7 @@ export default async function handler(req, res) {
     `An original ${STYLES[style]} song with ${VOICES[voice]}, sung in ${LANGUAGES[language]}.`,
     mix && MIXES[language] ? `Mix in everyday English words the way people really talk (${MIXES[language]}).` : '',
     `Write fresh lyrics. ${TONES[tone]}`,
+    voice === 'duet' ? 'It is a duet: a female and a male singer answer and tease each other in alternating verses, then share the chorus.' : '',
     OCCASIONS[occasion],
     'Be perceptive: notice how the listener likely feels and what is really meant. Use every name and detail below, in everyday speech with concrete images.',
     length <= 30 ? 'One verse and a hook.' : length <= 60 ? 'One verse and a chorus.' : 'Several verses, a repeating chorus and a bridge.',
