@@ -1,5 +1,6 @@
 // POST /api/song -> MP3 sung from lyric sections. This is the call that costs credits.
-import { signedIn } from './_auth.js';
+import { signedIn, session } from './_auth.js';
+import { paid, take, giveBack } from './_credits.js';
 import { LANGUAGES, STYLES, VOICES, LENGTHS, eleven, refused, ready, spend, idOf, sign } from './_lib.js';
 
 export const config = { maxDuration: 300 };
@@ -29,8 +30,21 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'There are no lyrics to sing yet.' });
 
   const minutes = name => (Number(process.env[name]) || 0) * 60;
-  const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || 600, minutes('DAILY_SITE_MINUTES') || 3600);
-  if (over) return res.status(429).json({ error: over });
+  // The free daily time is used first. After that a song comes whole out of bought time.
+  const selling = paid();
+  const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || (selling ? 60 : 600), minutes('DAILY_SITE_MINUTES') || 3600);
+  const buyer = over && selling ? session(req)?.id : null;
+  if (over && !selling) return res.status(429).json({ error: over });
+  if (over) {
+    try {
+      if (!(await take(buyer, length))) return res.status(402).json({ error: 'Not enough free or paid minutes for this length. Buy more, or pick a shorter song.' });
+    } catch (e) {
+      console.error('take', e);
+      return res.status(502).json({ error: 'Could not check your minutes. Try again.' });
+    }
+  }
+  // A song that fails must not cost bought time.
+  const refund = () => (buyer ? giveBack(buyer, length).catch(e => console.error('refund owed', buyer, length, e)) : null);
 
   const styles = [...STYLES[style].split(', '), `sung in ${LANGUAGES[language].split(' (')[0]} with natural native pronunciation`];
   // In a duet the verses alternate between the two singers and choruses are shared.
@@ -46,9 +60,19 @@ export default async function handler(req, res) {
     }));
 
   // Five minutes at 128 kbps is over Vercel's 4.5 MB reply limit, so it is sent at 96.
-  const r = await eleven(`music?output_format=mp3_44100_${length > 180 ? 96 : 128}`, { composition_plan: { chunks }, model_id: 'music_v2_5' });
-  if (!r.ok) return refused(res, r);
-  const audio = Buffer.from(await r.arrayBuffer());
+  let audio;
+  try {
+    const r = await eleven(`music?output_format=mp3_44100_${length > 180 ? 96 : 128}`, { composition_plan: { chunks }, model_id: 'music_v2_5' });
+    if (!r.ok) {
+      await refund();
+      return refused(res, r);
+    }
+    audio = Buffer.from(await r.arrayBuffer());
+  } catch (e) {
+    console.error('song', e);
+    await refund();
+    return res.status(502).json({ error: 'The song did not finish. Try again.' });
+  }
   const id = idOf(audio);
   res.setHeader('content-type', 'audio/mpeg');
   res.setHeader('cache-control', 'no-store');

@@ -20,6 +20,17 @@ Once it is set, people must sign in to make songs. Shared songs play without sig
 - **Exact daily limits:** add **Upstash Redis** from the Vercel Marketplace and connect it. Redeploy. Without it, limits are counted in memory and only slow abuse down.
 - `DAILY_VISITOR_MINUTES` (default 10) and `DAILY_SITE_MINUTES` (default 60): minutes of music per day.
 
+## Selling minutes (Stripe)
+The buy buttons appear only when Google sign-in, Upstash Redis and both Stripe values below are all set.
+
+1. Get ElevenLabs' written approval first. Their API terms limit offering the Music Service to third parties.
+2. In the Stripe dashboard copy the secret key and add it in Vercel as `STRIPE_SECRET_KEY`.
+3. In Stripe add a webhook endpoint `https://YOUR-SITE/api/stripe-webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Add its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`.
+4. Redeploy. Try it with test keys and Stripe's test card before using live keys.
+5. Add your contact email and check the terms and 14-day refund rule in `policies.html`, and move the Vercel project to Pro.
+
+Packs and prices are in `api/_credits.js`. With payments on, the free allowance defaults to 1 minute a day (`DAILY_VISITOR_MINUTES`). Refunds and disputes are handled in Stripe and do not remove minutes by themselves.
+
 Anyone who can open the site can make songs using your ElevenLabs credits, so set a credit limit on the key.
 
 Never commit keys to this repository.
