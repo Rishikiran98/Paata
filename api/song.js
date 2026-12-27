@@ -83,7 +83,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'Could not check your minutes. Try again.' });
     }
   } else {
-    const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || 300, minutes('DAILY_SITE_MINUTES') || 1800);
+    const over = await spend(req, 'seconds', length, minutes('DAILY_VISITOR_MINUTES') || 600, minutes('DAILY_SITE_MINUTES') || 3600);
     if (over) return res.status(429).json({ error: over });
   }
   // A song that fails must not cost the account any minutes.
