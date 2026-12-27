@@ -100,7 +100,9 @@ summary{cursor:pointer;font-size:.85rem}
   [data-panel="2"]:not([hidden]),[data-panel="3"]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:start;align-items:start}
   [data-panel="2"]>h2,[data-panel="2"]>.row,[data-panel="3"]>h2,[data-panel="3"]>.sub,[data-panel="3"]>.row{grid-column:1/-1}
   [data-panel="3"]>.block{margin-top:30px}
-  .pills span{padding:7px 12px}
+  [data-panel="2"]:not([hidden]){grid-template-columns:1fr 1.1fr}
+  [data-panel="3"]>.field{grid-column:1/-1}
+  [data-panel="2"] .pills span{padding:7px 13px}
   #songs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
 </style>
